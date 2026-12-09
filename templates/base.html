@@ -22,6 +22,7 @@
       <div class="collapse navbar-collapse" id="mainNav">
         <ul class="navbar-nav me-auto mb-2 mb-lg-0">
           <li class="nav-item"><a class="nav-link" href="{{ url_for('index') }}">{{ t.nav_home }}</a></li>
+          <li class="nav-item"><a class="nav-link text-warning fw-semibold" href="{{ url_for('karnataka_hub') }}"><i class="bi bi-geo-alt-fill me-1"></i>{{ t.nav_karnataka }}</a></li>
           {% if current_user %}
             <li class="nav-item"><a class="nav-link" href="{{ url_for('dashboard') }}">{{ t.nav_dashboard }}</a></li>
             <li class="nav-item"><a class="nav-link" href="{{ url_for('yield_prediction') }}">{{ t.nav_yield }}</a></li>

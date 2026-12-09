@@ -1,0 +1,258 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+  <div>
+    <h2 class="section-title mb-0"><i class="bi bi-geo-alt-fill me-2 text-success"></i>Karnataka 31-District Agri-Hub &amp; Government Price Predictor</h2>
+    <p class="text-muted small mb-0">District-specific regional crops, authentic AGMARKNET/e-NAM market data, daily sync, and 7/15/30-day ML forecasts.</p>
+  </div>
+  <form method="POST" action="{{ url_for('api_karnataka_sync') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+    <button type="submit" class="btn btn-agri btn-sm"><i class="bi bi-arrow-clockwise me-1"></i>Refresh Government Data</button>
+  </form>
+</div>
+
+<!-- 7. Government Data Update Status Banner -->
+<div class="alert alert-{{ sync_status.badge_class }} d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+  <div>
+    <span class="badge bg-{{ sync_status.badge_class }} me-2">{{ sync_status.badge }}</span>
+    <strong>{{ sync_status.headline }}</strong>
+    <span class="small ms-2">Last Successful Sync: {{ sync_status.last_successful_at }}</span>
+    <div class="small mt-1">{{ sync_status.detail }}</div>
+  </div>
+</div>
+
+<!-- 2. Karnataka District, Regional Crop & Market Selector -->
+<div class="card card-agri p-4 mb-4">
+  <h5 class="section-title mb-3"><i class="bi bi-map me-2"></i>Select Karnataka District, Regional Crop &amp; APMC Market</h5>
+  <form method="GET" action="{{ url_for('karnataka_hub') }}" id="kaFilterForm" class="row g-3 align-items-end">
+    <div class="col-md-4">
+      <label class="form-label small fw-semibold">Karnataka District ({{ districts | length }} Districts)</label>
+      <select name="district" id="kaDistrictSelect" class="form-select" onchange="this.form.submit()">
+        {% for d in districts %}
+          <option value="{{ d.name }}" {% if d.name == selected_district %}selected{% endif %}>{{ d.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label small fw-semibold">District-Suitable Crop</label>
+      <select name="crop" id="kaCropSelect" class="form-select" onchange="this.form.submit()">
+        {% for c in district_crops %}
+          <option value="{{ c.crop_name }}" {% if c.crop_name == selected_crop %}selected{% endif %}>{{ c.crop_name }} ({{ c.category }})</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label small fw-semibold">APMC / Market</label>
+      <select name="market" class="form-select" onchange="this.form.submit()">
+        {% if dist_info %}
+          {% for m in dist_info.mandis %}
+            <option value="{{ m }}" {% if m == selected_market %}selected{% endif %}>{{ m }}</option>
+          {% endfor %}
+        {% endif %}
+      </select>
+    </div>
+    <div class="col-md-1">
+      <button type="submit" class="btn btn-agri w-100">Go</button>
+    </div>
+  </form>
+
+  {% if dist_info %}
+  <div class="row g-3 mt-3 pt-3 border-top small">
+    <div class="col-md-4"><strong>Agro-Climatic Zone:</strong> {{ dist_info.zone }}</div>
+    <div class="col-md-4"><strong>Dominant Soils:</strong> {{ dist_info.soils | join(', ') }}</div>
+    <div class="col-md-4"><strong>Avg. Annual Rainfall:</strong> {{ dist_info.avg_rainfall_mm }} mm</div>
+  </div>
+  {% endif %}
+</div>
+
+<div class="row g-4 mb-4">
+  <!-- 3. District-Wise Crop Information -->
+  <div class="col-lg-6">
+    <div class="card card-agri p-4 h-100">
+      <h5 class="section-title mb-3"><i class="bi bi-flower2 me-2"></i>Regional Crops in {{ selected_district }}</h5>
+      <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle small">
+          <thead class="table-success">
+            <tr><th>Crop</th><th>Category</th><th>Seasons</th><th>Ideal Soil</th></tr>
+          </thead>
+          <tbody>
+            {% for c in district_crops %}
+            <tr {% if c.crop_name == selected_crop %}class="table-warning fw-semibold"{% endif %}>
+              <td>{{ c.crop_name }}</td>
+              <td>{{ c.category }}</td>
+              <td>{{ c.seasons | join(', ') }}</td>
+              <td>{{ c.ideal_soil }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% for c in district_crops if c.crop_name == selected_crop %}
+      <div class="alert alert-light border mt-2 mb-0 small">
+        <strong>{{ c.crop_name }} Agronomic Info:</strong> {{ c.notes }} <br />
+        <span class="text-muted">Water Requirement: {{ c.water_need }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- 5. 7 / 15 / 30-Day Crop Price Prediction -->
+  <div class="col-lg-6">
+    <div class="card card-agri p-4 h-100">
+      <h5 class="section-title mb-3"><i class="bi bi-graph-up-arrow me-2"></i>7 / 15 / 30-Day Price Forecast — {{ selected_crop }}</h5>
+      {% if prediction.available %}
+        <div class="mb-2">
+          {% if prediction.is_government %}
+            <span class="badge bg-success">Based on Authentic Government Market Data</span>
+          {% else %}
+            <span class="badge bg-warning text-dark">Experimental Estimate (Sample Demonstration History)</span>
+          {% endif %}
+          <span class="small text-muted ms-1">{{ prediction.data_basis }}</span>
+        </div>
+
+        <div class="row g-2 mb-3 text-center">
+          <div class="col-6 col-sm-3">
+            <div class="p-2 bg-light rounded border">
+              <div class="small text-muted">Latest Modal</div>
+              <div class="fw-bold fs-5">₹{{ prediction.current_modal_price }}</div>
+              <div class="small text-muted">{{ prediction.latest_date }}</div>
+            </div>
+          </div>
+          <div class="col-6 col-sm-3">
+            <div class="p-2 bg-light rounded border border-success">
+              <div class="small text-muted">Next 7 Days</div>
+              <div class="fw-bold fs-5 text-success">₹{{ prediction.forecast_7d }}</div>
+              <div class="small text-muted">Est.</div>
+            </div>
+          </div>
+          <div class="col-6 col-sm-3">
+            <div class="p-2 bg-light rounded border border-success">
+              <div class="small text-muted">Next 15 Days</div>
+              <div class="fw-bold fs-5 text-success">₹{{ prediction.forecast_15d }}</div>
+              <div class="small text-muted">Est.</div>
+            </div>
+          </div>
+          <div class="col-6 col-sm-3">
+            <div class="p-2 bg-light rounded border border-success">
+              <div class="small text-muted">Next 30 Days</div>
+              <div class="fw-bold fs-5 text-success">₹{{ prediction.forecast_30d }}</div>
+              <div class="small text-muted">Est.</div>
+            </div>
+          </div>
+        </div>
+
+        <p class="small mb-2">
+          <strong>Trend:</strong> <span class="badge bg-info text-dark">{{ prediction.trend }} ({{ prediction.pct_change_30d }}%)</span>
+          &middot; <strong>Model:</strong> {{ prediction.model_name }}
+          &middot; <strong>Confidence Range:</strong> ±₹{{ prediction.confidence_rmse }}/q (MAE: ₹{{ prediction.confidence_mae }})
+        </p>
+        <p class="small text-muted mb-0">
+          <em>Note: Future prices are ML estimates and are clearly separated from actual government modal prices.</em>
+        </p>
+      {% else %}
+        <div class="alert alert-warning small mb-0">
+          <i class="bi bi-exclamation-triangle me-1"></i>{{ prediction.message }}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- 6. Historical Price Analysis Chart -->
+{% if prediction.available %}
+<div class="card card-agri p-4 mb-4">
+  <h5 class="section-title mb-3"><i class="bi bi-activity me-2"></i>Historical Modal Price &amp; 7/15/30-Day Forecast ({{ selected_crop }} — {{ selected_district }})</h5>
+  <canvas id="kaPriceChart" height="110"></canvas>
+</div>
+{% endif %}
+
+<!-- 4. Current Government Market Prices + Official CSV Import -->
+<div class="row g-4 mb-4">
+  <div class="col-lg-8">
+    <div class="card card-agri p-4 h-100">
+      <h5 class="section-title mb-3"><i class="bi bi-bank me-2"></i>Authentic Government Market Prices (SQLite Local Store)</h5>
+      {% if gov_prices %}
+        <div class="table-responsive">
+          <table class="table table-sm table-striped small align-middle">
+            <thead class="table-success">
+              <tr><th>Date</th><th>District</th><th>Market</th><th>Crop</th><th>Min (₹)</th><th>Max (₹)</th><th>Modal (₹)</th><th>Source</th></tr>
+            </thead>
+            <tbody>
+              {% for p in gov_prices %}
+              <tr>
+                <td>{{ p.arrival_date }}</td>
+                <td>{{ p.district }}</td>
+                <td>{{ p.market_name }}</td>
+                <td>{{ p.crop_name }}</td>
+                <td>{{ p.min_price or '—' }}</td>
+                <td>{{ p.max_price or '—' }}</td>
+                <td class="fw-bold text-success">₹{{ p.modal_price }}</td>
+                <td class="text-muted">{{ p.source_name }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="alert alert-light border small mb-0">
+          No live government AGMARKNET records are currently stored for <strong>{{ selected_crop }}</strong> in <strong>{{ selected_district }}</strong>.
+          Configure <code>DATA_GOV_IN_API_KEY</code> and click <strong>Refresh Government Data</strong>, or upload an official AGMARKNET CSV on the right.
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card card-agri p-4 h-100">
+      <h6 class="section-title mb-2"><i class="bi bi-upload me-1"></i>Import Official AGMARKNET / e-NAM CSV</h6>
+      <p class="small text-muted">Download official market price CSVs from agmarknet.gov.in or data.gov.in and import them directly into SQLite.</p>
+      <form method="POST" action="{{ url_for('api_karnataka_upload_csv') }}" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <input type="file" name="csv_file" accept=".csv" class="form-control form-control-sm mb-2" required />
+        <button type="submit" class="btn btn-outline-success btn-sm w-100">Upload &amp; Store Official CSV</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- 8. About and Data Sources -->
+<div class="card card-agri p-4">
+  <h5 class="section-title mb-2"><i class="bi bi-info-circle me-2"></i>About &amp; Official Government Data Sources</h5>
+  <p class="small text-muted mb-2">
+    This module covers all <strong>31 districts of Karnataka</strong> with district-specific agricultural profiles and integrates with official Indian agricultural market portals:
+  </p>
+  <ul class="small mb-0">
+    <li><strong>AGMARKNET</strong>: <a href="https://agmarknet.gov.in/" target="_blank">agmarknet.gov.in</a> (Daily Mandi Arrivals &amp; Modal Prices)</li>
+    <li><strong>Open Government Data Platform India</strong>: <a href="https://data.gov.in/" target="_blank">data.gov.in</a> (Agmarknet API Resource)</li>
+    <li><strong>e-NAM</strong>: <a href="https://enam.gov.in/" target="_blank">enam.gov.in</a> (National Agriculture Market)</li>
+    <li><strong>Ministry of Agriculture &amp; Farmers Welfare</strong> / <strong>Directorate of Economics and Statistics</strong> / <strong>Karnataka Department of Agriculture</strong></li>
+  </ul>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if prediction.available %}
+<script>
+const hDates = {{ prediction.historical_dates | tojson }};
+const hPrices = {{ prediction.historical_prices | tojson }};
+const fDates = {{ prediction.forecast_dates | tojson }};
+const fPrices = {{ prediction.forecast_prices | tojson }};
+
+const labels = hDates.concat(fDates);
+const histData = hPrices.concat(new Array(fDates.length).fill(null));
+const fcData = new Array(hPrices.length - 1).fill(null).concat([hPrices[hPrices.length - 1]]).concat(fPrices);
+
+new Chart(document.getElementById("kaPriceChart"), {
+  type: "line",
+  data: {
+    labels: labels,
+    datasets: [
+      { label: "Historical Modal Price (₹/q)", data: histData, borderColor: "#2e7d32", tension: 0.25 },
+      { label: "Estimated Future Price (₹/q)", data: fcData, borderColor: "#f9a825", borderDash: [6, 4], tension: 0.25 }
+    ]
+  },
+  options: { responsive: true }
+});
+</script>
+{% endif %}
+{% endblock %}

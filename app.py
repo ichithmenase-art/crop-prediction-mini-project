@@ -42,6 +42,19 @@ from ml.data_validation import (
 from ml.dataset_loader import CROP_PROFILES, LOCATION_METADATA, fetch_nasa_power_weather
 from ml.price_prediction import predict_crop_price
 from ml.yield_prediction import load_yield_artifact, predict_crop_yield
+from modules.data_updater import get_sync_status_summary, run_daily_sync
+from modules.database_manager import (
+    query_government_prices,
+    seed_karnataka_data,
+    upsert_government_prices,
+)
+from modules.district_manager import (
+    get_all_karnataka_districts,
+    get_crops_for_district,
+    get_district_details,
+)
+from modules.government_data import parse_agmarknet_csv
+from modules.price_prediction import predict_karnataka_price_horizons
 from translations import get_translations
 
 app = Flask(__name__)
@@ -381,6 +394,109 @@ def api_quality_report():
     return jsonify(_load_quality_report())
 
 
+@app.route("/karnataka", methods=["GET", "POST"])
+def karnataka_hub():
+    db_path = app.config["DATABASE_PATH"]
+    districts = get_all_karnataka_districts(db_path=db_path)
+    selected_district = request.values.get("district", "Bengaluru Rural")
+    dist_info = get_district_details(selected_district, db_path=db_path) or (districts[0] if districts else None)
+    if dist_info:
+        selected_district = dist_info["name"]
+
+    district_crops = get_crops_for_district(selected_district, db_path=db_path)
+    crop_names = [c["crop_name"] for c in district_crops]
+    selected_crop = request.values.get("crop", crop_names[0] if crop_names else "Ragi")
+    if crop_names and selected_crop not in crop_names:
+        selected_crop = crop_names[0]
+
+    selected_market = request.values.get(
+        "market", dist_info["mandis"][0] if dist_info and dist_info["mandis"] else selected_district
+    )
+
+    # Automatic daily sync check (non-blocking if offline or already synced today)
+    try:
+        run_daily_sync(force=False, db_path=db_path)
+    except Exception:
+        pass
+
+    sync_status = get_sync_status_summary(db_path=db_path)
+    gov_prices = query_government_prices(district=selected_district, crop_name=selected_crop, limit=30, db_path=db_path)
+    if not gov_prices:
+        gov_prices = query_government_prices(crop_name=selected_crop, limit=20, db_path=db_path)
+
+    prediction = predict_karnataka_price_horizons(
+        district=selected_district,
+        crop_name=selected_crop,
+        market_name=selected_market,
+        db_path=db_path,
+    )
+
+    return render_template(
+        "karnataka.html",
+        districts=districts,
+        dist_info=dist_info,
+        district_crops=district_crops,
+        selected_district=selected_district,
+        selected_crop=selected_crop,
+        selected_market=selected_market,
+        sync_status=sync_status,
+        gov_prices=gov_prices,
+        prediction=prediction,
+    )
+
+
+@app.route("/api/karnataka/districts")
+def api_karnataka_districts():
+    return jsonify(get_all_karnataka_districts(db_path=app.config["DATABASE_PATH"]))
+
+
+@app.route("/api/karnataka/crops/<district_name>")
+def api_karnataka_crops(district_name: str):
+    db_path = app.config["DATABASE_PATH"]
+    return jsonify({
+        "district": get_district_details(district_name, db_path=db_path),
+        "crops": get_crops_for_district(district_name, db_path=db_path),
+    })
+
+
+@app.route("/api/karnataka/prices")
+def api_karnataka_prices():
+    district = request.args.get("district")
+    crop = request.args.get("crop")
+    return jsonify(query_government_prices(district=district, crop_name=crop, limit=100, db_path=app.config["DATABASE_PATH"]))
+
+
+@app.route("/api/karnataka/predict-price")
+def api_karnataka_predict_price():
+    district = request.args.get("district", "Bengaluru Rural")
+    crop = request.args.get("crop", "Ragi")
+    market = request.args.get("market")
+    return jsonify(predict_karnataka_price_horizons(district, crop, market, db_path=app.config["DATABASE_PATH"]))
+
+
+@app.route("/api/karnataka/sync", methods=["POST"])
+def api_karnataka_sync():
+    res = run_daily_sync(force=True, db_path=app.config["DATABASE_PATH"])
+    flash(f"Data Sync [{res['status']}]: {res['message']}", "info" if res["status"] != "UPDATED" else "success")
+    return redirect(request.referrer or url_for("karnataka_hub"))
+
+
+@app.route("/api/karnataka/upload-csv", methods=["POST"])
+def api_karnataka_upload_csv():
+    file = request.files.get("csv_file")
+    if not file or not file.filename:
+        flash("Please choose an official AGMARKNET/e-NAM CSV file to upload.", "warning")
+        return redirect(url_for("karnataka_hub"))
+    try:
+        content = file.read().decode("utf-8", errors="ignore")
+        records = parse_agmarknet_csv(content, source_label=f"Official CSV ({file.filename})")
+        inserted = upsert_government_prices(records, db_path=app.config["DATABASE_PATH"])
+        flash(f"Parsed {len(records)} government records from {file.filename} ({inserted} new stored).", "success")
+    except Exception as exc:
+        flash(f"Failed to parse CSV: {exc}", "danger")
+    return redirect(url_for("karnataka_hub"))
+
+
 @app.errorhandler(CSRFError)
 def handle_csrf_error(e):
     flash("Session expired or invalid security token. Please submit the form again.", "warning")
@@ -392,8 +508,9 @@ def not_found(e):
     return render_template("index.html", quality_report=_load_quality_report(), yield_metrics={}, best_yield_model=""), 404
 
 
-# Initialize SQLite schema at startup
+# Initialize SQLite schema & seed 31 Karnataka districts at startup
 init_db(app.config["DATABASE_PATH"])
+seed_karnataka_data(app.config["DATABASE_PATH"])
 
 if __name__ == "__main__":
     app.run(debug=True, host="127.0.0.1", port=5000)

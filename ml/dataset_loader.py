@@ -10,22 +10,26 @@ import numpy as np
 import pandas as pd
 import requests
 
-from config import Config
+from config import BASE_DIR, Config
 
 logger = logging.getLogger(__name__)
 
+def _load_karnataka_locations() -> Dict[str, Dict[str, Any]]:
+    ka_file = BASE_DIR / "data" / "karnataka_districts.json"
+    if ka_file.exists():
+        raw = json.loads(ka_file.read_text(encoding="utf-8"))
+        return {
+            d["name"]: {"mandis": d["mandis"], "lat": d["lat"], "lon": d["lon"]}
+            for d in raw.get("districts", [])
+        }
+    return {
+        "Bengaluru Rural": {"mandis": ["Doddaballapura", "Devanahalli", "Hoskote"], "lat": 13.28, "lon": 77.54},
+    }
+
+
 # State -> District -> (Mandis, Latitude, Longitude)
 LOCATION_METADATA: Dict[str, Dict[str, Dict[str, Any]]] = {
-    "Karnataka": {
-        "Bengaluru Rural": {"mandis": ["Bengaluru (Binny Mill)", "Doddaballapura", "Devanahalli"], "lat": 13.28, "lon": 77.54},
-        "Mysuru": {"mandis": ["Mysuru (Bandipalya)", "Nanjangud", "Hunsur"], "lat": 12.30, "lon": 76.64},
-        "Mandya": {"mandis": ["Mandya", "Maddur", "Pandavapura"], "lat": 12.52, "lon": 76.90},
-        "Belagavi": {"mandis": ["Belagavi", "Gokak", "Bailhongal"], "lat": 15.85, "lon": 74.50},
-        "Dharwad": {"mandis": ["Hubballi (Amargol)", "Dharwad", "Kalghatgi"], "lat": 15.46, "lon": 75.01},
-        "Tumakuru": {"mandis": ["Tumakuru", "Tiptur", "Sira"], "lat": 13.34, "lon": 77.10},
-        "Hassan": {"mandis": ["Hassan", "Arsikere", "Channarayapatna"], "lat": 13.00, "lon": 76.10},
-        "Raichur": {"mandis": ["Raichur", "Sindhanur", "Manvi"], "lat": 16.21, "lon": 77.36},
-    },
+    "Karnataka": _load_karnataka_locations(),
     "Maharashtra": {
         "Pune": {"mandis": ["Pune (Gultekdi)", "Baramati", "Junnar"], "lat": 18.52, "lon": 73.86},
         "Nashik": {"mandis": ["Lasalgaon", "Pimpalgaon", "Nashik"], "lat": 20.00, "lon": 73.79},

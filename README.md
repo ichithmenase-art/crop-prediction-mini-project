@@ -110,7 +110,30 @@ smart-crop-predictor/
 
 ---
 
-## 6. Future Enhancements
+## 6. Karnataka 31-District Hub & Automatic Daily Government Updates
+
+- **All 31 Karnataka Districts**: Stored in `data/karnataka_districts.json` and seeded into SQLite (`Karnataka_Districts`), with district-specific regional crops in `data/district_crops.json` (`District_Crops`).
+- **Authentic Government Data (`DATA_GOV_IN_API_KEY`)**:
+  - Register for a free API key at [data.gov.in](https://data.gov.in/) and set it before starting the app:
+    ```powershell
+    $env:DATA_GOV_IN_API_KEY="your-api-key-here"
+    python app.py
+    ```
+  - You can also download official CSVs from [agmarknet.gov.in](https://agmarknet.gov.in/) or [enam.gov.in](https://enam.gov.in/) and upload them directly on the `/karnataka` page.
+- **How Daily Automatic Updates Work (Even When the App Is Closed)**:
+  - When the web app is running, visiting `/karnataka` triggers `modules/data_updater.py` (`run_daily_sync`) once per day if online, deduplicating records into `Government_Market_Prices` and logging to `Data_Sync_Logs`.
+  - When the web app is **closed**, schedule the standalone updater script via **Windows Task Scheduler** (daily at 8:00 AM):
+    ```powershell
+    python "C:\Users\ichit\OneDrive\Desktop\mini project\smart-crop-predictor\modules\data_updater.py" --sync
+    ```
+    Or on Linux/macOS via `cron`:
+    ```bash
+    0 8 * * * cd /path/to/smart-crop-predictor && python modules/data_updater.py --sync
+    ```
+
+---
+
+## 7. Future Enhancements
 
 - Live Agmarknet / data.gov.in API synchronization with scheduled background ingestion.
 - Satellite NDVI / soil moisture integration via Sentinel/Bhuvan APIs.

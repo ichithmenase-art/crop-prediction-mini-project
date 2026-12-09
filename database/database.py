@@ -127,6 +127,58 @@ def init_db(db_path: Optional[str] = None) -> None:
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                 FOREIGN KEY (user_id) REFERENCES Users(id) ON DELETE CASCADE
             );
+
+            CREATE TABLE IF NOT EXISTS Karnataka_Districts (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                name TEXT NOT NULL UNIQUE,
+                zone TEXT NOT NULL,
+                soils_json TEXT NOT NULL,
+                avg_rainfall_mm REAL NOT NULL,
+                lat REAL NOT NULL,
+                lon REAL NOT NULL,
+                mandis_json TEXT NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS District_Crops (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                district_name TEXT NOT NULL,
+                crop_name TEXT NOT NULL,
+                category TEXT NOT NULL,
+                seasons_json TEXT NOT NULL,
+                ideal_soil TEXT NOT NULL,
+                water_need TEXT NOT NULL,
+                notes TEXT NOT NULL,
+                UNIQUE(district_name, crop_name),
+                FOREIGN KEY (district_name) REFERENCES Karnataka_Districts(name) ON DELETE CASCADE
+            );
+
+            CREATE TABLE IF NOT EXISTS Government_Market_Prices (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                state TEXT NOT NULL,
+                district TEXT NOT NULL,
+                market_name TEXT NOT NULL,
+                crop_name TEXT NOT NULL,
+                arrival_date TEXT NOT NULL,
+                min_price REAL,
+                max_price REAL,
+                modal_price REAL NOT NULL,
+                arrival_qty REAL,
+                source_name TEXT NOT NULL,
+                is_government_verified INTEGER NOT NULL DEFAULT 1,
+                fetched_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                UNIQUE(state, district, market_name, crop_name, arrival_date)
+            );
+
+            CREATE TABLE IF NOT EXISTS Data_Sync_Logs (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                sync_date TEXT NOT NULL,
+                status TEXT NOT NULL,
+                source_name TEXT NOT NULL,
+                records_fetched INTEGER NOT NULL DEFAULT 0,
+                records_inserted INTEGER NOT NULL DEFAULT 0,
+                message TEXT,
+                synced_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            );
             """
         )
         conn.commit()
