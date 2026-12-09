@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
+  <div>
+    <h2 class="section-title mb-0">{{ t.welcome_back }}, {{ current_user.full_name }}!</h2>
+    <p class="text-muted small mb-0">{{ current_user.district }}, {{ current_user.state }}</p>
+  </div>
+  <div class="d-flex flex-wrap gap-2">
+    <a href="{{ url_for('yield_prediction') }}" class="btn btn-agri btn-sm"><i class="bi bi-bar-chart-line me-1"></i>{{ t.btn_predict_yield }}</a>
+    <a href="{{ url_for('price_prediction') }}" class="btn btn-outline-success btn-sm"><i class="bi bi-graph-up-arrow me-1"></i>{{ t.btn_predict_price }}</a>
+    <a href="{{ url_for('recommendation') }}" class="btn btn-outline-success btn-sm"><i class="bi bi-award me-1"></i>{{ t.btn_recommend_crop }}</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="card card-agri stat-card p-3">
+      <div class="text-muted small">{{ t.total_predictions }}</div>
+      <div class="fs-2 fw-bold text-success">{{ dash.total_predictions }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card card-agri stat-card p-3">
+      <div class="text-muted small">{{ t.latest_yield }}</div>
+      {% if dash.latest_yield %}
+        <div class="fs-4 fw-bold text-success">{{ dash.latest_yield.predicted_yield_qph }} q/ha</div>
+        <div class="small text-muted">{{ dash.latest_yield.crop }} ({{ dash.latest_yield.total_production_q }} q)</div>
+      {% else %}
+        <div class="fs-5 text-muted">—</div>
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card card-agri stat-card p-3">
+      <div class="text-muted small">{{ t.latest_price }}</div>
+      {% if dash.latest_price %}
+        <div class="fs-4 fw-bold text-success">₹{{ dash.latest_price.predicted_price }}/q</div>
+        <div class="small text-muted">{{ dash.latest_price.crop }} ({{ dash.latest_price.expected_trend }})</div>
+      {% else %}
+        <div class="fs-5 text-muted">—</div>
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card card-agri stat-card p-3">
+      <div class="text-muted small">{{ t.estimated_profit }}</div>
+      {% if dash.latest_profit %}
+        <div class="fs-4 fw-bold {% if dash.latest_profit.estimated_profit >= 0 %}text-success{% else %}text-danger{% endif %}">
+          ₹{{ "{:,.0f}".format(dash.latest_profit.estimated_profit) }}
+        </div>
+        <div class="small text-muted">{{ dash.latest_profit.crop }} ({{ dash.latest_profit.profit_margin_pct }}%)</div>
+      {% else %}
+        <div class="fs-5 text-muted">—</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-6">
+    <div class="card card-agri p-3 h-100">
+      <h6 class="section-title mb-3"><i class="bi bi-bar-chart me-1"></i>Crop Yield Comparison (q/ha)</h6>
+      {% if dash.yield_history %}
+        <canvas id="dashYieldChart" height="190"></canvas>
+      {% else %}
+        <p class="text-muted small mb-0">{{ t.no_data_yet }}</p>
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card card-agri p-3 h-100">
+      <h6 class="section-title mb-3"><i class="bi bi-cash-coin me-1"></i>Profit Comparison (₹)</h6>
+      {% if dash.profit_history %}
+        <canvas id="dashProfitChart" height="190"></canvas>
+      {% else %}
+        <p class="text-muted small mb-0">{{ t.no_data_yet }}</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card card-agri p-3 h-100">
+      <h6 class="section-title mb-3"><i class="bi bi-stars me-1"></i>{{ t.recommended_crops }}</h6>
+      {% if dash.recommended_crops %}
+        <div class="table-responsive">
+          <table class="table table-sm align-middle">
+            <thead class="table-success">
+              <tr><th>Crop</th><th>Yield (q/ha)</th><th>Price (₹/q)</th><th>Est. Profit (₹)</th></tr>
+            </thead>
+            <tbody>
+              {% for r in dash.recommended_crops %}
+              <tr>
+                <td class="fw-semibold">{{ r.crop }}</td>
+                <td>{{ r.predicted_yield_qph }}</td>
+                <td>₹{{ "{:,.0f}".format(r.predicted_price_pq) }}</td>
+                <td class="fw-bold text-success">₹{{ "{:,.0f}".format(r.estimated_profit) }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="text-muted small mb-0">{{ t.no_data_yet }}</p>
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card card-agri p-3 h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="section-title mb-0"><i class="bi bi-clock-history me-1"></i>{{ t.recent_history }}</h6>
+        <a href="{{ url_for('history') }}" class="small text-success fw-semibold">View All</a>
+      </div>
+      {% if dash.recent_history %}
+        <ul class="list-group list-group-flush small">
+          {% for h in dash.recent_history %}
+          <li class="list-group-item px-0 d-flex justify-content-between align-items-start">
+            <div>
+              <span class="badge badge-agri me-1">{{ h.module_type }}</span>
+              <span>{{ h.summary }}</span>
+            </div>
+            <span class="text-muted ms-2 text-nowrap">{{ h.created_at[:16] }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="text-muted small mb-0">{{ t.no_data_yet }}</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+{% if dash.yield_history %}
+new Chart(document.getElementById("dashYieldChart"), {
+  type: "bar",
+  data: {
+    labels: {{ dash.yield_history | map(attribute='crop') | list | tojson }},
+    datasets: [{
+      label: "Predicted Yield (q/ha)",
+      data: {{ dash.yield_history | map(attribute='predicted_yield_qph') | list | tojson }},
+      backgroundColor: "#2e7d32"
+    }]
+  },
+  options: { responsive: true, plugins: { legend: { display: false } } }
+});
+{% endif %}
+{% if dash.profit_history %}
+new Chart(document.getElementById("dashProfitChart"), {
+  type: "bar",
+  data: {
+    labels: {{ dash.profit_history | map(attribute='crop') | list | tojson }},
+    datasets: [
+      { label: "Revenue (₹)", data: {{ dash.profit_history | map(attribute='expected_revenue') | list | tojson }}, backgroundColor: "#66bb6a" },
+      { label: "Est. Profit (₹)", data: {{ dash.profit_history | map(attribute='estimated_profit') | list | tojson }}, backgroundColor: "#1b5e20" }
+    ]
+  },
+  options: { responsive: true }
+});
+{% endif %}
+</script>
+{% endblock %}

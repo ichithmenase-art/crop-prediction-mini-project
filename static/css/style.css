@@ -1,0 +1,77 @@
+:root {
+  --agri-dark: #1b5e20;
+  --agri-primary: #2e7d32;
+  --agri-light: #e8f5e9;
+  --agri-bg: #f4f8f4;
+  --agri-accent: #f9a825;
+}
+
+body {
+  background-color: var(--agri-bg);
+  font-family: "Inter", "Noto Sans Kannada", "Segoe UI", system-ui, sans-serif;
+  color: #1e293b;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.navbar-agri {
+  background: linear-gradient(135deg, var(--agri-dark), var(--agri-primary));
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.hero-section {
+  background: linear-gradient(135deg, rgba(27, 94, 32, 0.94), rgba(46, 125, 50, 0.88)),
+    radial-gradient(circle at top right, #81c784 0%, transparent 50%);
+  color: #ffffff;
+  border-radius: 1rem;
+  padding: 3.5rem 2rem;
+  box-shadow: 0 10px 30px rgba(27, 94, 32, 0.18);
+}
+
+.card-agri {
+  border: none;
+  border-radius: 0.9rem;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.card-agri:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.1);
+}
+
+.stat-card {
+  border-left: 5px solid var(--agri-primary);
+  background: #ffffff;
+}
+
+.btn-agri {
+  background-color: var(--agri-primary);
+  border-color: var(--agri-primary);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.btn-agri:hover {
+  background-color: var(--agri-dark);
+  border-color: var(--agri-dark);
+  color: #ffffff;
+}
+
+.badge-agri {
+  background-color: var(--agri-light);
+  color: var(--agri-dark);
+  font-weight: 600;
+}
+
+.section-title {
+  color: var(--agri-dark);
+  font-weight: 700;
+}
+
+footer {
+  margin-top: auto;
+  background-color: #ffffff;
+  border-top: 1px solid #e2e8f0;
+}

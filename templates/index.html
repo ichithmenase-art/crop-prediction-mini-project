@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="hero-section mb-4">
+  <div class="row align-items-center">
+    <div class="col-lg-8">
+      <span class="badge bg-warning text-dark mb-2 px-3 py-2">
+        <i class="bi bi-cpu me-1"></i> ML-Powered AgriTech Platform
+      </span>
+      <h1 class="display-5 fw-bold mb-3">{{ t.app_title }}</h1>
+      <p class="lead mb-4">{{ t.app_subtitle }}</p>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('dashboard' if current_user else 'register') }}" class="btn btn-warning btn-lg fw-bold px-4">
+          <i class="bi bi-rocket-takeoff me-1"></i> {{ t.btn_get_started }}
+        </a>
+        <a href="{{ url_for('yield_prediction') }}" class="btn btn-outline-light btn-lg">
+          <i class="bi bi-bar-chart-line me-1"></i> {{ t.btn_predict_yield }}
+        </a>
+        <a href="{{ url_for('price_prediction') }}" class="btn btn-outline-light btn-lg">
+          <i class="bi bi-graph-up-arrow me-1"></i> {{ t.btn_predict_price }}
+        </a>
+        <a href="{{ url_for('recommendation') }}" class="btn btn-outline-light btn-lg">
+          <i class="bi bi-award me-1"></i> {{ t.btn_recommend_crop }}
+        </a>
+      </div>
+    </div>
+    <div class="col-lg-4 text-center d-none d-lg-block">
+      <i class="bi bi-tree-fill" style="font-size: 7rem; color: #c8e6c9;"></i>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-md-3">
+    <div class="card card-agri h-100 p-3">
+      <div class="text-success fs-2 mb-2"><i class="bi bi-moisture"></i></div>
+      <h5 class="fw-bold">{{ t.nav_yield }}</h5>
+      <p class="text-muted small mb-0">Compares Linear Regression, Random Forest &amp; XGBoost using soil, weather, and irrigation inputs.</p>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card card-agri h-100 p-3">
+      <div class="text-success fs-2 mb-2"><i class="bi bi-currency-rupee"></i></div>
+      <h5 class="fw-bold">{{ t.nav_price }}</h5>
+      <p class="text-muted small mb-0">Forecasts mandi modal prices using chronological ARIMA and PyTorch LSTM time-series models.</p>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card card-agri h-100 p-3">
+      <div class="text-success fs-2 mb-2"><i class="bi bi-calculator"></i></div>
+      <h5 class="fw-bold">{{ t.nav_profit }}</h5>
+      <p class="text-muted small mb-0">Combines yield &amp; price forecasts with CACP-based cultivation cost estimates for net profit.</p>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card card-agri h-100 p-3">
+      <div class="text-success fs-2 mb-2"><i class="bi bi-stars"></i></div>
+      <h5 class="fw-bold">{{ t.nav_recommend }}</h5>
+      <p class="text-muted small mb-0">Ranks the top 5 most profitable crops tailored to your district, season, and soil profile.</p>
+    </div>
+  </div>
+</div>
+
+{% if quality_report %}
+<div class="card card-agri p-4">
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <h5 class="section-title mb-0"><i class="bi bi-shield-check me-2"></i>{{ t.data_quality_title }}</h5>
+    {% if best_yield_model %}
+      <span class="badge badge-agri px-3 py-2">Best Yield Model: {{ best_yield_model }} (R² = {{ yield_metrics.get('r2', 'N/A') }})</span>
+    {% endif %}
+  </div>
+  <div class="row g-3">
+    {% for key, rep in quality_report.items() %}
+    <div class="col-md-6">
+      <div class="border rounded p-3 bg-light">
+        <h6 class="fw-bold text-success">{{ rep.dataset_name }}</h6>
+        <p class="small text-muted mb-2"><strong>Source:</strong> {{ rep.dataset_source }}</p>
+        <div class="d-flex flex-wrap gap-2 small">
+          <span class="badge bg-secondary">Raw: {{ rep.total_records }}</span>
+          <span class="badge bg-warning text-dark">Missing Cells: {{ rep.missing_values_total }}</span>
+          <span class="badge bg-info text-dark">Duplicates Removed: {{ rep.duplicate_records_removed }}</span>
+          <span class="badge bg-danger">Invalid Removed: {{ rep.invalid_records_removed }}</span>
+          <span class="badge bg-success">Cleaned: {{ rep.cleaned_records }}</span>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+{% endblock %}

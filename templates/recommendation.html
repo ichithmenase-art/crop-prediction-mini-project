@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="section-title mb-3"><i class="bi bi-award me-2"></i>{{ t.nav_recommend }}</h2>
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="card card-agri p-4">
+      <form method="POST" class="predict-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">{{ t.lbl_state }}</label>
+            <select name="state" id="stateSelect" class="form-select" required>
+              {% for s in locations_map.keys() %}
+                <option value="{{ s }}" {% if form_data.get('state', current_user.state) == s %}selected{% endif %}>{{ s }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">{{ t.lbl_district }}</label>
+            <select name="district" id="districtSelect" class="form-select" data-selected="{{ form_data.get('district', current_user.district) }}" required></select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">{{ t.lbl_season }}</label>
+            <select name="season" class="form-select" required>
+              {% for sea in seasons_list %}
+                <option value="{{ sea }}" {% if form_data.get('season', 'Kharif') == sea %}selected{% endif %}>{{ sea }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">{{ t.lbl_soil_type }}</label>
+            <select name="soil_type" class="form-select" required>
+              {% for st in soil_types_list %}
+                <option value="{{ st }}" {% if form_data.get('soil_type', 'Red') == st %}selected{% endif %}>{{ st }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">{{ t.lbl_land_area }}</label>
+            <input type="number" step="0.1" min="0.1" name="land_area_acres" class="form-control" value="{{ form_data.get('land_area_acres', '2.5') }}" required />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">{{ t.lbl_irrigation }}</label>
+            <select name="irrigation" class="form-select" required>
+              <option value="Yes" {% if form_data.get('irrigation', 'Yes') == 'Yes' %}selected{% endif %}>{{ t.yes }}</option>
+              <option value="No" {% if form_data.get('irrigation') == 'No' %}selected{% endif %}>{{ t.no }}</option>
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">{{ t.lbl_soil_ph }}</label>
+            <input type="number" step="0.1" name="soil_ph" class="form-control" value="{{ form_data.get('soil_ph', '6.5') }}" required />
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">{{ t.lbl_nitrogen }}</label>
+            <input type="number" step="1" name="nitrogen" class="form-control" value="{{ form_data.get('nitrogen', '140') }}" required />
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">{{ t.lbl_phosphorus }}</label>
+            <input type="number" step="1" name="phosphorus" class="form-control" value="{{ form_data.get('phosphorus', '60') }}" required />
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">{{ t.lbl_potassium }}</label>
+            <input type="number" step="1" name="potassium" class="form-control" value="{{ form_data.get('potassium', '120') }}" required />
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">{{ t.lbl_rainfall }}</label>
+            <input type="number" step="1" name="rainfall" class="form-control" value="{{ form_data.get('rainfall', '800') }}" required />
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">{{ t.lbl_temperature }}</label>
+            <input type="number" step="0.1" name="temperature" class="form-control" value="{{ form_data.get('temperature', '26.5') }}" required />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">{{ t.lbl_humidity }}</label>
+            <input type="number" step="0.1" name="humidity" class="form-control" value="{{ form_data.get('humidity', '68') }}" required />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">{{ t.lbl_fertilizer }}</label>
+            <input type="number" step="1" name="fertilizer_usage" class="form-control" value="{{ form_data.get('fertilizer_usage', '140') }}" required />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-agri w-100 py-2 mt-4">{{ t.btn_recommend_crop }}</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    {% if result %}
+    <div class="card card-agri p-4">
+      <h4 class="section-title mb-2">{{ t.res_rec_title }}</h4>
+      <p class="small text-muted mb-3">
+        Evaluated {{ result.evaluated_count }} compatible crops for {{ result.land_area_acres }} acres ({{ result.land_area_ha }} ha) using mandi: <strong>{{ result.mandi_used }}</strong>.
+      </p>
+      <div class="table-responsive mb-3">
+        <table class="table table-hover align-middle small">
+          <thead class="table-success">
+            <tr>
+              <th>Crop</th>
+              <th>Predicted Yield</th>
+              <th>Predicted Price</th>
+              <th>Expected Revenue</th>
+              <th>Estimated Profit</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in result.top_crops %}
+            <tr>
+              <td class="fw-bold text-success">{{ loop.index }}. {{ r.crop }}</td>
+              <td>{{ r.predicted_yield_qph }} q/ha</td>
+              <td>₹{{ "{:,.0f}".format(r.predicted_price_pq) }}/q</td>
+              <td>₹{{ "{:,.0f}".format(r.expected_revenue) }}</td>
+              <td class="fw-bold {% if r.estimated_profit >= 0 %}text-success{% else %}text-danger{% endif %}">₹{{ "{:,.0f}".format(r.estimated_profit) }}</td>
+            </tr>
+            <tr>
+              <td colspan="5" class="text-muted bg-light small py-1">
+                <i class="bi bi-lightbulb text-warning me-1"></i>{{ r.reason }}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="alert alert-warning small mb-0">
+        <i class="bi bi-exclamation-triangle me-1"></i>{{ result.uncertainty_note }}
+      </div>
+    </div>
+    {% else %}
+    <div class="card card-agri p-4 text-center text-muted">
+      <i class="bi bi-stars fs-1 text-success mb-2"></i>
+      <p class="mb-0">Provide your region, season, soil nutrients, and weather conditions to discover the top 5 most profitable crops.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

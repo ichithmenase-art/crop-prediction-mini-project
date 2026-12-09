@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="section-title mb-3"><i class="bi bi-graph-up-arrow me-2"></i>{{ t.nav_price }}</h2>
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="card card-agri p-4">
+      <form method="POST" class="predict-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">{{ t.lbl_state }}</label>
+          <select name="state" id="stateSelect" class="form-select" required>
+            {% for s in locations_map.keys() %}
+              <option value="{{ s }}" {% if form_data.get('state', current_user.state) == s %}selected{% endif %}>{{ s }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">{{ t.lbl_district }}</label>
+          <select name="district" id="districtSelect" class="form-select" data-selected="{{ form_data.get('district', current_user.district) }}" required></select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">{{ t.lbl_mandi }}</label>
+          <select name="mandi" id="mandiSelect" class="form-select" data-selected="{{ form_data.get('mandi', '') }}" required></select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">{{ t.lbl_crop }}</label>
+          <select name="crop" class="form-select" required>
+            {% for c in crops_list %}
+              <option value="{{ c }}" {% if form_data.get('crop', 'Rice') == c %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="row g-2 mb-3">
+          <div class="col-6">
+            <label class="form-label small fw-semibold">{{ t.lbl_start_date }}</label>
+            <input type="date" name="start_date" class="form-control" value="{{ form_data.get('start_date', '') }}" />
+          </div>
+          <div class="col-6">
+            <label class="form-label small fw-semibold">{{ t.lbl_end_date }}</label>
+            <input type="date" name="end_date" class="form-control" value="{{ form_data.get('end_date', '') }}" />
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">{{ t.lbl_forecast_period }}</label>
+          <input type="number" min="7" max="180" name="forecast_period" class="form-control" value="{{ form_data.get('forecast_period', '30') }}" required />
+        </div>
+        <button type="submit" class="btn btn-agri w-100 py-2">{{ t.btn_submit }}</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    {% if result %}
+    <div class="card card-agri p-4">
+      <h4 class="section-title mb-3">{{ t.res_price_title }}</h4>
+      <div class="row g-3 mb-3">
+        <div class="col-sm-4">
+          <div class="p-3 bg-light rounded border-start border-4 border-secondary">
+            <div class="small text-muted">Latest Historical ({{ result.latest_historical_date }})</div>
+            <div class="fs-4 fw-bold">₹{{ result.latest_historical_price }}/q</div>
+          </div>
+        </div>
+        <div class="col-sm-4">
+          <div class="p-3 bg-light rounded border-start border-4 border-success">
+            <div class="small text-muted">Predicted Price ({{ result.forecast_date }})</div>
+            <div class="fs-4 fw-bold text-success">₹{{ result.predicted_price }}/q</div>
+          </div>
+        </div>
+        <div class="col-sm-4">
+          <div class="p-3 bg-light rounded border-start border-4 border-warning">
+            <div class="small text-muted">Expected Trend</div>
+            <div class="fs-5 fw-bold">{{ result.expected_trend }}</div>
+          </div>
+        </div>
+      </div>
+
+      <p class="small mb-1"><strong>{{ t.selected_model }}:</strong> <span class="badge bg-success">{{ result.selected_model }}</span> | <strong>Scope:</strong> {{ result.data_scope }}</p>
+      <p class="small mb-2"><strong>{{ t.dataset_source }}:</strong> {{ result.dataset_source }}</p>
+      <div class="d-flex flex-wrap gap-2 mb-3 small">
+        <span class="badge bg-secondary">MAE: ₹{{ result.metrics.mae }}/q</span>
+        <span class="badge bg-secondary">RMSE: ₹{{ result.metrics.rmse }}/q</span>
+      </div>
+
+      <h6 class="fw-bold">Historical vs Model-Generated Forecast</h6>
+      <canvas id="priceForecastChart" height="170" class="mb-3"></canvas>
+
+      <h6 class="fw-bold">{{ t.limitations }}</h6>
+      <ul class="small text-muted mb-3">
+        {% for lim in result.limitations %}
+          <li>{{ lim }}</li>
+        {% endfor %}
+      </ul>
+      <a href="{{ url_for('profit') }}" class="btn btn-outline-success btn-sm">Use Price in Profit Calculator &rarr;</a>
+    </div>
+    {% else %}
+    <div class="card card-agri p-4 text-center text-muted">
+      <i class="bi bi-graph-up fs-1 text-success mb-2"></i>
+      <p class="mb-0">Select a Mandi and Crop to compare ARIMA vs PyTorch LSTM and forecast future modal prices.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if result %}
+<script>
+const histDates = {{ result.historical_dates | tojson }};
+const histPrices = {{ result.historical_prices | tojson }};
+const fcDates = {{ result.forecast_dates | tojson }};
+const fcPrices = {{ result.forecast_prices | tojson }};
+
+const allLabels = histDates.concat(fcDates);
+const histSeries = histPrices.concat(new Array(fcDates.length).fill(null));
+const fcSeries = new Array(histPrices.length - 1).fill(null).concat([histPrices[histPrices.length - 1]]).concat(fcPrices);
+
+new Chart(document.getElementById("priceForecastChart"), {
+  type: "line",
+  data: {
+    labels: allLabels,
+    datasets: [
+      { label: "Historical Modal Price (₹/q)", data: histSeries, borderColor: "#2e7d32", tension: 0.25 },
+      { label: "Predicted Forecast (₹/q)", data: fcSeries, borderColor: "#f9a825", borderDash: [6, 4], tension: 0.25 }
+    ]
+  },
+  options: { responsive: true }
+});
+</script>
+{% endif %}
+{% endblock %}

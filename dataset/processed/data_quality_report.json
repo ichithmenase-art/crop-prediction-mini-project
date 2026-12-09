@@ -1,0 +1,37 @@
+{
+  "yield": {
+    "dataset_name": "Crop Yield Dataset",
+    "dataset_source": "Sample Demonstration Dataset (DES/Kaggle-modeled)",
+    "total_records": 2625,
+    "missing_values_total": 459,
+    "missing_values_by_column": {
+      "soil_type": 43,
+      "soil_ph": 56,
+      "nitrogen": 69,
+      "phosphorus": 54,
+      "potassium": 57,
+      "rainfall": 62,
+      "temperature": 53,
+      "humidity": 55,
+      "yield_qph": 10
+    },
+    "duplicate_records_removed": 25,
+    "invalid_records_removed": 16,
+    "invalid_feature_values_repaired": 8,
+    "cleaned_records": 2584,
+    "quality_passed": true
+  },
+  "price": {
+    "dataset_name": "Mandi Market Price Dataset",
+    "dataset_source": "Sample Demonstration Dataset (Agmarknet/eNAM-modeled)",
+    "total_records": 41204,
+    "missing_values_total": 411,
+    "missing_values_by_column": {
+      "modal_price_inr_pq": 411
+    },
+    "duplicate_records_removed": 20,
+    "invalid_records_removed": 14,
+    "cleaned_records": 41180,
+    "quality_passed": true
+  }
+}

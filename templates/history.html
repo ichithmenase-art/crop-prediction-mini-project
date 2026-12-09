@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="section-title mb-4"><i class="bi bi-clock-history me-2"></i>{{ t.nav_history }}</h2>
+
+<div class="card card-agri p-4 mb-4">
+  <h5 class="fw-bold mb-3">Activity Timeline</h5>
+  {% if hist.timeline %}
+    <div class="table-responsive">
+      <table class="table table-sm table-striped small align-middle">
+        <thead class="table-success">
+          <tr><th>Date &amp; Time</th><th>Module</th><th>Summary</th></tr>
+        </thead>
+        <tbody>
+          {% for item in hist.timeline %}
+          <tr>
+            <td class="text-nowrap">{{ item.created_at }}</td>
+            <td><span class="badge badge-agri">{{ item.module_type }}</span></td>
+            <td>{{ item.summary }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="text-muted small mb-0">{{ t.no_data_yet }}</p>
+  {% endif %}
+</div>
+{% endblock %}

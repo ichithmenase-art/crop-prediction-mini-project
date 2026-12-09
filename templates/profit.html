@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="section-title mb-3"><i class="bi bi-calculator me-2"></i>{{ t.nav_profit }}</h2>
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="card card-agri p-4">
+      <form method="POST" class="predict-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">{{ t.lbl_crop }}</label>
+          <select name="crop" class="form-select" required>
+            {% for c in crops_list %}
+              <option value="{{ c }}" {% if form_data.get('crop', 'Rice') == c %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">{{ t.lbl_predicted_yield_qph }}</label>
+          <input type="number" step="0.01" min="0.1" name="predicted_yield_qph" class="form-control" value="{{ form_data.get('predicted_yield_qph', '') }}" required placeholder="e.g. 42.5" />
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">{{ t.lbl_land_area }}</label>
+          <input type="number" step="0.1" min="0.1" name="land_area_acres" class="form-control" value="{{ form_data.get('land_area_acres', '2.5') }}" required />
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">{{ t.lbl_predicted_price_pq }}</label>
+          <input type="number" step="0.01" min="10" name="predicted_price_pq" class="form-control" value="{{ form_data.get('predicted_price_pq', '') }}" required placeholder="e.g. 2400" />
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">{{ t.lbl_cultivation_cost }}</label>
+          <input type="number" step="1" min="0" name="cultivation_cost" class="form-control" value="{{ form_data.get('cultivation_cost', '') }}" placeholder="Optional" />
+        </div>
+        <button type="submit" class="btn btn-agri w-100 py-2">{{ t.btn_calculate_profit }}</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    {% if result %}
+    <div class="card card-agri p-4">
+      <h4 class="section-title mb-3">{{ t.res_profit_title }} — {{ result.crop }}</h4>
+      <div class="row g-3 mb-3">
+        <div class="col-sm-6 col-md-4">
+          <div class="p-3 bg-light rounded">
+            <div class="small text-muted">Total Production</div>
+            <div class="fs-5 fw-bold">{{ result.total_production_q }} q</div>
+            <div class="small text-muted">({{ result.land_area_ha }} ha)</div>
+          </div>
+        </div>
+        <div class="col-sm-6 col-md-4">
+          <div class="p-3 bg-light rounded">
+            <div class="small text-muted">Expected Revenue</div>
+            <div class="fs-5 fw-bold text-success">₹{{ "{:,.0f}".format(result.expected_revenue) }}</div>
+          </div>
+        </div>
+        <div class="col-sm-6 col-md-4">
+          <div class="p-3 bg-light rounded">
+            <div class="small text-muted">Cultivation Cost</div>
+            <div class="fs-5 fw-bold text-warning">₹{{ "{:,.0f}".format(result.cultivation_cost) }}</div>
+          </div>
+        </div>
+        <div class="col-sm-6">
+          <div class="p-3 bg-light rounded border-start border-4 {% if result.estimated_profit >= 0 %}border-success{% else %}border-danger{% endif %}">
+            <div class="small text-muted">Estimated Profit</div>
+            <div class="fs-3 fw-bold {% if result.estimated_profit >= 0 %}text-success{% else %}text-danger{% endif %}">
+              ₹{{ "{:,.0f}".format(result.estimated_profit) }}
+            </div>
+          </div>
+        </div>
+        <div class="col-sm-6">
+          <div class="p-3 bg-light rounded border-start border-4 border-primary">
+            <div class="small text-muted">Profit Margin</div>
+            <div class="fs-3 fw-bold">{{ result.profit_margin_pct }}%</div>
+          </div>
+        </div>
+      </div>
+
+      <p class="small text-muted mb-2"><strong>Cost Basis:</strong> {{ result.cost_source }}</p>
+      <canvas id="profitChart" height="150" class="mb-3"></canvas>
+      <div class="alert alert-info small mb-0">
+        <i class="bi bi-info-circle me-1"></i>{{ result.disclaimer }}
+      </div>
+    </div>
+    {% else %}
+    <div class="card card-agri p-4 text-center text-muted">
+      <i class="bi bi-cash-stack fs-1 text-success mb-2"></i>
+      <p class="mb-0">Enter predicted yield, land area, and market price (or run Yield &amp; Price predictions first to auto-fill) to estimate profit.</p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if result %}
+<script>
+new Chart(document.getElementById("profitChart"), {
+  type: "bar",
+  data: {
+    labels: ["Expected Revenue", "Cultivation Cost", "Estimated Profit"],
+    datasets: [{
+      label: "Amount (₹)",
+      data: [{{ result.expected_revenue }}, {{ result.cultivation_cost }}, {{ result.estimated_profit }}],
+      backgroundColor: ["#43a047", "#fb8c00", "{{ '#1b5e20' if result.estimated_profit >= 0 else '#c62828' }}"]
+    }]
+  },
+  options: { responsive: true, plugins: { legend: { display: false } } }
+});
+</script>
+{% endif %}
+{% endblock %}

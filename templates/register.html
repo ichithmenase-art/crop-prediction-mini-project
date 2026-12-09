@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-7">
+    <div class="card card-agri p-4">
+      <h3 class="section-title text-center mb-3"><i class="bi bi-person-plus me-2"></i>{{ t.nav_register }}</h3>
+      <form method="POST" action="{{ url_for('register') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Full Name</label>
+            <input type="text" name="full_name" class="form-control" required minlength="2" />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Email</label>
+            <input type="email" name="email" class="form-control" required />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Phone (Optional)</label>
+            <input type="text" name="phone" class="form-control" />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">{{ t.lbl_state }}</label>
+            <select name="state" id="stateSelect" class="form-select" required>
+              {% for s in locations_map.keys() %}
+                <option value="{{ s }}" {% if s == 'Karnataka' %}selected{% endif %}>{{ s }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">{{ t.lbl_district }}</label>
+            <select name="district" id="districtSelect" class="form-select" required></select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Password (min 6 chars)</label>
+            <input type="password" name="password" class="form-control" required minlength="6" />
+          </div>
+          <div class="col-md-6">
+            <label class="form-label fw-semibold">Confirm Password</label>
+            <input type="password" name="confirm_password" class="form-control" required minlength="6" />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-agri w-100 py-2 mt-4">{{ t.nav_register }}</button>
+      </form>
+      <p class="text-center small mt-3 mb-0">
+        Already registered? <a href="{{ url_for('login') }}" class="text-success fw-semibold">{{ t.nav_login }}</a>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

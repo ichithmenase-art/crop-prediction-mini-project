@@ -1,0 +1,478 @@
+{
+  "locations": {
+    "Karnataka": {
+      "Bengaluru Rural": {
+        "mandis": [
+          "Bengaluru (Binny Mill)",
+          "Doddaballapura",
+          "Devanahalli"
+        ],
+        "lat": 13.28,
+        "lon": 77.54
+      },
+      "Mysuru": {
+        "mandis": [
+          "Mysuru (Bandipalya)",
+          "Nanjangud",
+          "Hunsur"
+        ],
+        "lat": 12.3,
+        "lon": 76.64
+      },
+      "Mandya": {
+        "mandis": [
+          "Mandya",
+          "Maddur",
+          "Pandavapura"
+        ],
+        "lat": 12.52,
+        "lon": 76.9
+      },
+      "Belagavi": {
+        "mandis": [
+          "Belagavi",
+          "Gokak",
+          "Bailhongal"
+        ],
+        "lat": 15.85,
+        "lon": 74.5
+      },
+      "Dharwad": {
+        "mandis": [
+          "Hubballi (Amargol)",
+          "Dharwad",
+          "Kalghatgi"
+        ],
+        "lat": 15.46,
+        "lon": 75.01
+      },
+      "Tumakuru": {
+        "mandis": [
+          "Tumakuru",
+          "Tiptur",
+          "Sira"
+        ],
+        "lat": 13.34,
+        "lon": 77.1
+      },
+      "Hassan": {
+        "mandis": [
+          "Hassan",
+          "Arsikere",
+          "Channarayapatna"
+        ],
+        "lat": 13.0,
+        "lon": 76.1
+      },
+      "Raichur": {
+        "mandis": [
+          "Raichur",
+          "Sindhanur",
+          "Manvi"
+        ],
+        "lat": 16.21,
+        "lon": 77.36
+      }
+    },
+    "Maharashtra": {
+      "Pune": {
+        "mandis": [
+          "Pune (Gultekdi)",
+          "Baramati",
+          "Junnar"
+        ],
+        "lat": 18.52,
+        "lon": 73.86
+      },
+      "Nashik": {
+        "mandis": [
+          "Lasalgaon",
+          "Pimpalgaon",
+          "Nashik"
+        ],
+        "lat": 20.0,
+        "lon": 73.79
+      },
+      "Nagpur": {
+        "mandis": [
+          "Nagpur (Kalamna)",
+          "Katol",
+          "Kamptee"
+        ],
+        "lat": 21.15,
+        "lon": 79.09
+      },
+      "Kolhapur": {
+        "mandis": [
+          "Kolhapur",
+          "Jaysingpur",
+          "Gadhinglaj"
+        ],
+        "lat": 16.7,
+        "lon": 74.24
+      }
+    },
+    "Punjab": {
+      "Ludhiana": {
+        "mandis": [
+          "Ludhiana",
+          "Khanna",
+          "Jagraon"
+        ],
+        "lat": 30.9,
+        "lon": 75.85
+      },
+      "Amritsar": {
+        "mandis": [
+          "Amritsar",
+          "Jandiala",
+          "Rayya"
+        ],
+        "lat": 31.63,
+        "lon": 74.87
+      },
+      "Patiala": {
+        "mandis": [
+          "Patiala",
+          "Rajpura",
+          "Nabha"
+        ],
+        "lat": 30.34,
+        "lon": 76.38
+      }
+    },
+    "Uttar Pradesh": {
+      "Lucknow": {
+        "mandis": [
+          "Lucknow",
+          "Malihabad",
+          "Banthra"
+        ],
+        "lat": 26.85,
+        "lon": 80.95
+      },
+      "Agra": {
+        "mandis": [
+          "Agra",
+          "Fatehabad",
+          "Kheragarh"
+        ],
+        "lat": 27.18,
+        "lon": 78.01
+      },
+      "Varanasi": {
+        "mandis": [
+          "Varanasi",
+          "Chiraigaon",
+          "Pindra"
+        ],
+        "lat": 25.32,
+        "lon": 82.97
+      }
+    },
+    "Madhya Pradesh": {
+      "Indore": {
+        "mandis": [
+          "Indore",
+          "Mhow",
+          "Sanwer"
+        ],
+        "lat": 22.72,
+        "lon": 75.86
+      },
+      "Bhopal": {
+        "mandis": [
+          "Bhopal (Karond)",
+          "Berasia",
+          "Sehore"
+        ],
+        "lat": 23.26,
+        "lon": 77.41
+      },
+      "Ujjain": {
+        "mandis": [
+          "Ujjain",
+          "Barnagar",
+          "Nagda"
+        ],
+        "lat": 23.18,
+        "lon": 75.78
+      }
+    },
+    "Tamil Nadu": {
+      "Thanjavur": {
+        "mandis": [
+          "Thanjavur",
+          "Kumbakonam",
+          "Pattukkottai"
+        ],
+        "lat": 10.79,
+        "lon": 79.14
+      },
+      "Coimbatore": {
+        "mandis": [
+          "Coimbatore",
+          "Pollachi",
+          "Mettupalayam"
+        ],
+        "lat": 11.02,
+        "lon": 76.96
+      },
+      "Madurai": {
+        "mandis": [
+          "Madurai",
+          "Melur",
+          "Usilampatti"
+        ],
+        "lat": 9.93,
+        "lon": 78.12
+      }
+    },
+    "Andhra Pradesh": {
+      "Guntur": {
+        "mandis": [
+          "Guntur",
+          "Tenali",
+          "Narasaraopet"
+        ],
+        "lat": 16.31,
+        "lon": 80.44
+      },
+      "Krishna": {
+        "mandis": [
+          "Vijayawada",
+          "Gudivada",
+          "Machilipatnam"
+        ],
+        "lat": 16.51,
+        "lon": 80.65
+      }
+    },
+    "Gujarat": {
+      "Rajkot": {
+        "mandis": [
+          "Rajkot",
+          "Gondal",
+          "Jetpur"
+        ],
+        "lat": 22.3,
+        "lon": 70.8
+      },
+      "Ahmedabad": {
+        "mandis": [
+          "Ahmedabad",
+          "Bavla",
+          "Dholka"
+        ],
+        "lat": 23.02,
+        "lon": 72.57
+      }
+    }
+  },
+  "crops": {
+    "Rice": {
+      "ideal_rain": 1200.0,
+      "ideal_temp": 27.0,
+      "ideal_ph": 6.2,
+      "base_yield": 42.0,
+      "base_price": 2350.0,
+      "cost_per_ha": 48000.0,
+      "seasons": [
+        "Kharif",
+        "Rabi"
+      ],
+      "soils": [
+        "Alluvial",
+        "Clay",
+        "Loamy"
+      ]
+    },
+    "Wheat": {
+      "ideal_rain": 450.0,
+      "ideal_temp": 20.0,
+      "ideal_ph": 6.8,
+      "base_yield": 38.0,
+      "base_price": 2425.0,
+      "cost_per_ha": 41000.0,
+      "seasons": [
+        "Rabi"
+      ],
+      "soils": [
+        "Alluvial",
+        "Loamy",
+        "Clay"
+      ]
+    },
+    "Maize": {
+      "ideal_rain": 750.0,
+      "ideal_temp": 25.0,
+      "ideal_ph": 6.5,
+      "base_yield": 36.0,
+      "base_price": 2150.0,
+      "cost_per_ha": 35000.0,
+      "seasons": [
+        "Kharif",
+        "Rabi",
+        "Zaid"
+      ],
+      "soils": [
+        "Loamy",
+        "Red",
+        "Alluvial"
+      ]
+    },
+    "Ragi": {
+      "ideal_rain": 650.0,
+      "ideal_temp": 26.0,
+      "ideal_ph": 6.0,
+      "base_yield": 22.0,
+      "base_price": 3850.0,
+      "cost_per_ha": 28000.0,
+      "seasons": [
+        "Kharif",
+        "Rabi"
+      ],
+      "soils": [
+        "Red",
+        "Loamy",
+        "Laterite"
+      ]
+    },
+    "Jowar": {
+      "ideal_rain": 550.0,
+      "ideal_temp": 28.0,
+      "ideal_ph": 6.8,
+      "base_yield": 20.0,
+      "base_price": 3250.0,
+      "cost_per_ha": 26000.0,
+      "seasons": [
+        "Kharif",
+        "Rabi"
+      ],
+      "soils": [
+        "Black",
+        "Red",
+        "Loamy"
+      ]
+    },
+    "Cotton": {
+      "ideal_rain": 700.0,
+      "ideal_temp": 29.0,
+      "ideal_ph": 7.0,
+      "base_yield": 21.0,
+      "base_price": 6900.0,
+      "cost_per_ha": 54000.0,
+      "seasons": [
+        "Kharif"
+      ],
+      "soils": [
+        "Black",
+        "Alluvial",
+        "Red"
+      ]
+    },
+    "Sugarcane": {
+      "ideal_rain": 1350.0,
+      "ideal_temp": 28.0,
+      "ideal_ph": 6.8,
+      "base_yield": 780.0,
+      "base_price": 340.0,
+      "cost_per_ha": 95000.0,
+      "seasons": [
+        "Whole Year"
+      ],
+      "soils": [
+        "Alluvial",
+        "Black",
+        "Loamy"
+      ]
+    },
+    "Groundnut": {
+      "ideal_rain": 600.0,
+      "ideal_temp": 27.0,
+      "ideal_ph": 6.4,
+      "base_yield": 20.0,
+      "base_price": 6200.0,
+      "cost_per_ha": 42000.0,
+      "seasons": [
+        "Kharif",
+        "Rabi"
+      ],
+      "soils": [
+        "Sandy",
+        "Red",
+        "Loamy"
+      ]
+    },
+    "Soybean": {
+      "ideal_rain": 750.0,
+      "ideal_temp": 26.0,
+      "ideal_ph": 6.5,
+      "base_yield": 19.0,
+      "base_price": 4800.0,
+      "cost_per_ha": 33000.0,
+      "seasons": [
+        "Kharif"
+      ],
+      "soils": [
+        "Black",
+        "Loamy"
+      ]
+    },
+    "Tur (Arhar)": {
+      "ideal_rain": 650.0,
+      "ideal_temp": 27.0,
+      "ideal_ph": 6.6,
+      "base_yield": 15.0,
+      "base_price": 7400.0,
+      "cost_per_ha": 32000.0,
+      "seasons": [
+        "Kharif"
+      ],
+      "soils": [
+        "Black",
+        "Red",
+        "Loamy"
+      ]
+    },
+    "Onion": {
+      "ideal_rain": 550.0,
+      "ideal_temp": 24.0,
+      "ideal_ph": 6.5,
+      "base_yield": 195.0,
+      "base_price": 1850.0,
+      "cost_per_ha": 68000.0,
+      "seasons": [
+        "Rabi",
+        "Kharif"
+      ],
+      "soils": [
+        "Loamy",
+        "Black",
+        "Alluvial"
+      ]
+    },
+    "Tomato": {
+      "ideal_rain": 650.0,
+      "ideal_temp": 24.0,
+      "ideal_ph": 6.4,
+      "base_yield": 240.0,
+      "base_price": 1650.0,
+      "cost_per_ha": 72000.0,
+      "seasons": [
+        "Kharif",
+        "Rabi",
+        "Zaid"
+      ],
+      "soils": [
+        "Loamy",
+        "Red",
+        "Alluvial"
+      ]
+    }
+  },
+  "yield_dataset_source": "Sample Demonstration Dataset (modeled on DES & Kaggle Crop Production in India)",
+  "price_dataset_source": "Sample Demonstration Dataset (modeled on Agmarknet / eNAM Weekly Modal Prices)",
+  "cost_source": "Estimated Cultivation Cost (CACP-based reference)",
+  "generated_at": "2026-12-09 18:39:04"
+}
