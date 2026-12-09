@@ -128,6 +128,51 @@ CROP_PROFILES: Dict[str, Dict[str, Any]] = {
         "base_yield": 240.0, "base_price": 1650.0, "cost_per_ha": 72000.0,
         "seasons": ["Kharif", "Rabi", "Zaid"], "soils": ["Loamy", "Red", "Alluvial"],
     },
+    "Arecanut": {
+        "ideal_rain": 2000.0, "ideal_temp": 25.0, "ideal_ph": 6.0,
+        "base_yield": 24.0, "base_price": 44500.0, "cost_per_ha": 135000.0,
+        "seasons": ["Whole Year"], "soils": ["Laterite", "Red", "Loamy"],
+    },
+    "Coffee": {
+        "ideal_rain": 2100.0, "ideal_temp": 21.0, "ideal_ph": 6.0,
+        "base_yield": 11.0, "base_price": 22500.0, "cost_per_ha": 110000.0,
+        "seasons": ["Whole Year"], "soils": ["Laterite", "Loamy"],
+    },
+    "Tea": {
+        "ideal_rain": 2400.0, "ideal_temp": 20.0, "ideal_ph": 5.4,
+        "base_yield": 20.0, "base_price": 18500.0, "cost_per_ha": 120000.0,
+        "seasons": ["Whole Year"], "soils": ["Laterite", "Loamy"],
+    },
+    "Black Pepper": {
+        "ideal_rain": 2200.0, "ideal_temp": 24.0, "ideal_ph": 5.8,
+        "base_yield": 9.0, "base_price": 58000.0, "cost_per_ha": 95000.0,
+        "seasons": ["Whole Year"], "soils": ["Laterite", "Loamy", "Red"],
+    },
+    "Ginger": {
+        "ideal_rain": 1500.0, "ideal_temp": 24.0, "ideal_ph": 6.2,
+        "base_yield": 150.0, "base_price": 5400.0, "cost_per_ha": 125000.0,
+        "seasons": ["Kharif"], "soils": ["Loamy", "Laterite", "Red"],
+    },
+    "Raisins": {
+        "ideal_rain": 550.0, "ideal_temp": 26.0, "ideal_ph": 7.0,
+        "base_yield": 65.0, "base_price": 16500.0, "cost_per_ha": 160000.0,
+        "seasons": ["Whole Year"], "soils": ["Black", "Loamy", "Red"],
+    },
+    "Pomegranate": {
+        "ideal_rain": 600.0, "ideal_temp": 27.0, "ideal_ph": 6.8,
+        "base_yield": 115.0, "base_price": 9200.0, "cost_per_ha": 140000.0,
+        "seasons": ["Whole Year"], "soils": ["Black", "Red", "Loamy"],
+    },
+    "Pineapple": {
+        "ideal_rain": 1800.0, "ideal_temp": 26.0, "ideal_ph": 5.6,
+        "base_yield": 320.0, "base_price": 2800.0, "cost_per_ha": 115000.0,
+        "seasons": ["Whole Year"], "soils": ["Laterite", "Loamy", "Sandy"],
+    },
+    "Cardamom (Yalakki)": {
+        "ideal_rain": 2500.0, "ideal_temp": 20.0, "ideal_ph": 5.8,
+        "base_yield": 4.5, "base_price": 145000.0, "cost_per_ha": 175000.0,
+        "seasons": ["Whole Year"], "soils": ["Laterite", "Loamy"],
+    },
 }
 
 

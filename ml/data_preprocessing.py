@@ -24,6 +24,22 @@ CANONICAL_CROPS = {
     "soybean": "Soybean",
     "onion": "Onion",
     "tomato": "Tomato",
+    "arecanut": "Arecanut",
+    "coffee": "Coffee",
+    "tea": "Tea",
+    "black pepper": "Black Pepper",
+    "blackpepper": "Black Pepper",
+    "pepper": "Black Pepper",
+    "ginger": "Ginger",
+    "raisins": "Raisins",
+    "risins": "Raisins",
+    "pomegranate": "Pomegranate",
+    "pomogranate": "Pomegranate",
+    "pineapple": "Pineapple",
+    "pinapple": "Pineapple",
+    "cardamom (yalakki)": "Cardamom (Yalakki)",
+    "cardamom": "Cardamom (Yalakki)",
+    "yalakki": "Cardamom (Yalakki)",
 }
 
 

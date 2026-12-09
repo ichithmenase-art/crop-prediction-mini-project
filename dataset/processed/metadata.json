@@ -1,32 +1,23 @@
 {
   "locations": {
     "Karnataka": {
-      "Bengaluru Rural": {
+      "Bagalkot": {
         "mandis": [
-          "Bengaluru (Binny Mill)",
-          "Doddaballapura",
-          "Devanahalli"
+          "Bagalkot",
+          "Jamkhandi",
+          "Mudhol"
         ],
-        "lat": 13.28,
-        "lon": 77.54
+        "lat": 16.17,
+        "lon": 75.7
       },
-      "Mysuru": {
+      "Ballari": {
         "mandis": [
-          "Mysuru (Bandipalya)",
-          "Nanjangud",
-          "Hunsur"
+          "Ballari",
+          "Siruguppa",
+          "Sandur"
         ],
-        "lat": 12.3,
-        "lon": 76.64
-      },
-      "Mandya": {
-        "mandis": [
-          "Mandya",
-          "Maddur",
-          "Pandavapura"
-        ],
-        "lat": 12.52,
-        "lon": 76.9
+        "lat": 15.14,
+        "lon": 76.92
       },
       "Belagavi": {
         "mandis": [
@@ -37,6 +28,87 @@
         "lat": 15.85,
         "lon": 74.5
       },
+      "Bengaluru Rural": {
+        "mandis": [
+          "Doddaballapura",
+          "Devanahalli",
+          "Hoskote"
+        ],
+        "lat": 13.28,
+        "lon": 77.54
+      },
+      "Bengaluru Urban": {
+        "mandis": [
+          "Bengaluru (Binny Mill)",
+          "Yeshwanthpur",
+          "KR Market"
+        ],
+        "lat": 12.97,
+        "lon": 77.59
+      },
+      "Bidar": {
+        "mandis": [
+          "Bidar",
+          "Basavakalyan",
+          "Bhalki"
+        ],
+        "lat": 17.91,
+        "lon": 77.52
+      },
+      "Chamarajanagar": {
+        "mandis": [
+          "Chamarajanagar",
+          "Kollegal",
+          "Gundlupet"
+        ],
+        "lat": 11.92,
+        "lon": 76.94
+      },
+      "Chikkaballapur": {
+        "mandis": [
+          "Chikkaballapur",
+          "Chintamani",
+          "Gauribidanur"
+        ],
+        "lat": 13.43,
+        "lon": 77.73
+      },
+      "Chikkamagaluru": {
+        "mandis": [
+          "Chikkamagaluru",
+          "Kadur",
+          "Tarikere"
+        ],
+        "lat": 13.32,
+        "lon": 75.77
+      },
+      "Chitradurga": {
+        "mandis": [
+          "Chitradurga",
+          "Challakere",
+          "Hiriyur"
+        ],
+        "lat": 14.23,
+        "lon": 76.4
+      },
+      "Dakshina Kannada": {
+        "mandis": [
+          "Mangaluru",
+          "Puttur",
+          "Bantwal"
+        ],
+        "lat": 12.91,
+        "lon": 74.85
+      },
+      "Davanagere": {
+        "mandis": [
+          "Davanagere",
+          "Harihar",
+          "Channagiri"
+        ],
+        "lat": 14.46,
+        "lon": 75.92
+      },
       "Dharwad": {
         "mandis": [
           "Hubballi (Amargol)",
@@ -46,14 +118,14 @@
         "lat": 15.46,
         "lon": 75.01
       },
-      "Tumakuru": {
+      "Gadag": {
         "mandis": [
-          "Tumakuru",
-          "Tiptur",
-          "Sira"
+          "Gadag",
+          "Laxmeshwar",
+          "Ron"
         ],
-        "lat": 13.34,
-        "lon": 77.1
+        "lat": 15.43,
+        "lon": 75.63
       },
       "Hassan": {
         "mandis": [
@@ -64,6 +136,69 @@
         "lat": 13.0,
         "lon": 76.1
       },
+      "Haveri": {
+        "mandis": [
+          "Haveri",
+          "Ranebennur",
+          "Byadgi"
+        ],
+        "lat": 14.79,
+        "lon": 75.4
+      },
+      "Kalaburagi": {
+        "mandis": [
+          "Kalaburagi",
+          "Sedam",
+          "Shahabad"
+        ],
+        "lat": 17.33,
+        "lon": 76.83
+      },
+      "Kodagu": {
+        "mandis": [
+          "Madikeri",
+          "Kushalnagar",
+          "Gonikoppal"
+        ],
+        "lat": 12.42,
+        "lon": 75.74
+      },
+      "Kolar": {
+        "mandis": [
+          "Kolar",
+          "Bangarpet",
+          "Malur"
+        ],
+        "lat": 13.14,
+        "lon": 78.13
+      },
+      "Koppal": {
+        "mandis": [
+          "Koppal",
+          "Gangavathi",
+          "Yelburga"
+        ],
+        "lat": 15.35,
+        "lon": 76.15
+      },
+      "Mandya": {
+        "mandis": [
+          "Mandya",
+          "Maddur",
+          "Pandavapura"
+        ],
+        "lat": 12.52,
+        "lon": 76.9
+      },
+      "Mysuru": {
+        "mandis": [
+          "Mysuru (Bandipalya)",
+          "Nanjangud",
+          "Hunsur"
+        ],
+        "lat": 12.3,
+        "lon": 76.64
+      },
       "Raichur": {
         "mandis": [
           "Raichur",
@@ -72,6 +207,78 @@
         ],
         "lat": 16.21,
         "lon": 77.36
+      },
+      "Ramanagara": {
+        "mandis": [
+          "Ramanagara",
+          "Channapatna",
+          "Kanakapura"
+        ],
+        "lat": 12.72,
+        "lon": 77.28
+      },
+      "Shivamogga": {
+        "mandis": [
+          "Shivamogga",
+          "Sagara",
+          "Shikaripura"
+        ],
+        "lat": 13.93,
+        "lon": 75.57
+      },
+      "Tumakuru": {
+        "mandis": [
+          "Tumakuru",
+          "Tiptur",
+          "Sira"
+        ],
+        "lat": 13.34,
+        "lon": 77.1
+      },
+      "Udupi": {
+        "mandis": [
+          "Udupi",
+          "Kundapura",
+          "Karkala"
+        ],
+        "lat": 13.34,
+        "lon": 74.74
+      },
+      "Uttara Kannada": {
+        "mandis": [
+          "Sirsi",
+          "Kumta",
+          "Yellapur"
+        ],
+        "lat": 14.79,
+        "lon": 74.68
+      },
+      "Vijayapura": {
+        "mandis": [
+          "Vijayapura",
+          "Indi",
+          "Sindagi"
+        ],
+        "lat": 16.83,
+        "lon": 75.71
+      },
+      "Vijayanagara": {
+        "mandis": [
+          "Hosapete",
+          "Hagaribommanahalli",
+          "Kudligi"
+        ],
+        "lat": 15.27,
+        "lon": 76.39
+      },
+      "Yadgir": {
+        "mandis": [
+          "Yadgir",
+          "Shahapur",
+          "Shorapur"
+        ],
+        "lat": 16.77,
+        "lon": 77.14
       }
     },
     "Maharashtra": {
@@ -469,10 +676,151 @@
         "Red",
         "Alluvial"
       ]
+    },
+    "Arecanut": {
+      "ideal_rain": 2000.0,
+      "ideal_temp": 25.0,
+      "ideal_ph": 6.0,
+      "base_yield": 24.0,
+      "base_price": 44500.0,
+      "cost_per_ha": 135000.0,
+      "seasons": [
+        "Whole Year"
+      ],
+      "soils": [
+        "Laterite",
+        "Red",
+        "Loamy"
+      ]
+    },
+    "Coffee": {
+      "ideal_rain": 2100.0,
+      "ideal_temp": 21.0,
+      "ideal_ph": 6.0,
+      "base_yield": 11.0,
+      "base_price": 22500.0,
+      "cost_per_ha": 110000.0,
+      "seasons": [
+        "Whole Year"
+      ],
+      "soils": [
+        "Laterite",
+        "Loamy"
+      ]
+    },
+    "Tea": {
+      "ideal_rain": 2400.0,
+      "ideal_temp": 20.0,
+      "ideal_ph": 5.4,
+      "base_yield": 20.0,
+      "base_price": 18500.0,
+      "cost_per_ha": 120000.0,
+      "seasons": [
+        "Whole Year"
+      ],
+      "soils": [
+        "Laterite",
+        "Loamy"
+      ]
+    },
+    "Black Pepper": {
+      "ideal_rain": 2200.0,
+      "ideal_temp": 24.0,
+      "ideal_ph": 5.8,
+      "base_yield": 9.0,
+      "base_price": 58000.0,
+      "cost_per_ha": 95000.0,
+      "seasons": [
+        "Whole Year"
+      ],
+      "soils": [
+        "Laterite",
+        "Loamy",
+        "Red"
+      ]
+    },
+    "Ginger": {
+      "ideal_rain": 1500.0,
+      "ideal_temp": 24.0,
+      "ideal_ph": 6.2,
+      "base_yield": 150.0,
+      "base_price": 5400.0,
+      "cost_per_ha": 125000.0,
+      "seasons": [
+        "Kharif"
+      ],
+      "soils": [
+        "Loamy",
+        "Laterite",
+        "Red"
+      ]
+    },
+    "Raisins": {
+      "ideal_rain": 550.0,
+      "ideal_temp": 26.0,
+      "ideal_ph": 7.0,
+      "base_yield": 65.0,
+      "base_price": 16500.0,
+      "cost_per_ha": 160000.0,
+      "seasons": [
+        "Whole Year"
+      ],
+      "soils": [
+        "Black",
+        "Loamy",
+        "Red"
+      ]
+    },
+    "Pomegranate": {
+      "ideal_rain": 600.0,
+      "ideal_temp": 27.0,
+      "ideal_ph": 6.8,
+      "base_yield": 115.0,
+      "base_price": 9200.0,
+      "cost_per_ha": 140000.0,
+      "seasons": [
+        "Whole Year"
+      ],
+      "soils": [
+        "Black",
+        "Red",
+        "Loamy"
+      ]
+    },
+    "Pineapple": {
+      "ideal_rain": 1800.0,
+      "ideal_temp": 26.0,
+      "ideal_ph": 5.6,
+      "base_yield": 320.0,
+      "base_price": 2800.0,
+      "cost_per_ha": 115000.0,
+      "seasons": [
+        "Whole Year"
+      ],
+      "soils": [
+        "Laterite",
+        "Loamy",
+        "Sandy"
+      ]
+    },
+    "Cardamom (Yalakki)": {
+      "ideal_rain": 2500.0,
+      "ideal_temp": 20.0,
+      "ideal_ph": 5.8,
+      "base_yield": 4.5,
+      "base_price": 145000.0,
+      "cost_per_ha": 175000.0,
+      "seasons": [
+        "Whole Year"
+      ],
+      "soils": [
+        "Laterite",
+        "Loamy"
+      ]
     }
   },
   "yield_dataset_source": "Sample Demonstration Dataset (modeled on DES & Kaggle Crop Production in India)",
   "price_dataset_source": "Sample Demonstration Dataset (modeled on Agmarknet / eNAM Weekly Modal Prices)",
   "cost_source": "Estimated Cultivation Cost (CACP-based reference)",
-  "generated_at": "2026-12-09 18:39:04"
+  "generated_at": "2026-12-09 22:17:24"
 }
