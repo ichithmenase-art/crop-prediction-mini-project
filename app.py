@@ -46,6 +46,7 @@ from modules.data_updater import get_sync_status_summary, run_daily_sync
 from modules.database_manager import (
     query_government_prices,
     seed_karnataka_data,
+    set_app_setting,
     upsert_government_prices,
 )
 from modules.district_manager import (
@@ -479,6 +480,18 @@ def api_karnataka_sync():
     res = run_daily_sync(force=True, db_path=app.config["DATABASE_PATH"])
     flash(f"Data Sync [{res['status']}]: {res['message']}", "info" if res["status"] != "UPDATED" else "success")
     return redirect(request.referrer or url_for("karnataka_hub"))
+
+
+@app.route("/api/karnataka/save-api-key", methods=["POST"])
+def api_karnataka_save_key():
+    api_key = request.form.get("api_key", "").strip()
+    if not api_key:
+        flash("Please enter a valid data.gov.in API key.", "warning")
+        return redirect(url_for("karnataka_hub"))
+    set_app_setting("DATA_GOV_IN_API_KEY", api_key, db_path=app.config["DATABASE_PATH"])
+    res = run_daily_sync(force=True, db_path=app.config["DATABASE_PATH"])
+    flash(f"API Key saved! Sync [{res['status']}]: {res['message']}", "success" if res["status"] == "UPDATED" else "info")
+    return redirect(url_for("karnataka_hub"))
 
 
 @app.route("/api/karnataka/upload-csv", methods=["POST"])

@@ -184,3 +184,28 @@ def get_last_successful_sync(db_path: Optional[str] = None) -> Optional[Dict[str
         return dict(row) if row else None
     finally:
         conn.close()
+
+
+def set_app_setting(key: str, value: str, db_path: Optional[str] = None) -> None:
+    conn = get_connection(db_path)
+    try:
+        conn.execute(
+            """
+            INSERT INTO App_Settings (key, value, updated_at)
+            VALUES (?, ?, CURRENT_TIMESTAMP)
+            ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = CURRENT_TIMESTAMP
+            """,
+            (key, value),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def get_app_setting(key: str, db_path: Optional[str] = None) -> Optional[str]:
+    conn = get_connection(db_path)
+    try:
+        row = conn.execute("SELECT value FROM App_Settings WHERE key = ?", (key,)).fetchone()
+        return str(row["value"]) if row else None
+    finally:
+        conn.close()

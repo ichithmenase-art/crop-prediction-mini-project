@@ -40,7 +40,7 @@ def run_daily_sync(force: bool = False, db_path: Optional[str] = None) -> Dict[s
             "records_inserted": 0,
         }
 
-    records, api_status, api_msg = fetch_agmarknet_karnataka_prices(limit=300)
+    records, api_status, api_msg = fetch_agmarknet_karnataka_prices(limit=300, db_path=db_path)
     if api_status == "OK":
         inserted = upsert_government_prices(records, db_path=db_path)
         log_sync_event(
@@ -76,6 +76,15 @@ def get_sync_status_summary(db_path: Optional[str] = None) -> Dict[str, Any]:
             "headline": "Not yet synchronized with live government API",
             "last_successful_at": "Never (using local / uploaded records)",
             "detail": "Configure DATA_GOV_IN_API_KEY or upload an official AGMARKNET CSV, then click Refresh Data.",
+        }
+
+    if latest["status"] == "NO_API_KEY":
+        return {
+            "badge": "LOCAL MODE",
+            "badge_class": "info",
+            "headline": "Running with Local SQLite & Sample Demonstration Data",
+            "last_successful_at": last_ok["synced_at"] if last_ok else "Not synced yet (Local Mode)",
+            "detail": "Enter a free data.gov.in API key below or upload an official AGMARKNET CSV to enable live government price sync.",
         }
 
     if latest["status"] == "OFFLINE":

@@ -10,6 +10,7 @@ from typing import Any, Dict, List, Optional, Tuple
 import requests
 
 from config import Config
+from modules.database_manager import get_app_setting
 
 logger = logging.getLogger(__name__)
 
@@ -33,6 +34,7 @@ def fetch_agmarknet_karnataka_prices(
     commodity: Optional[str] = None,
     limit: int = 200,
     timeout: int = 8,
+    db_path: Optional[str] = None,
 ) -> Tuple[List[Dict[str, Any]], str, str]:
     """
     Fetch authentic daily market prices for Karnataka from data.gov.in (AGMARKNET).
@@ -40,7 +42,8 @@ def fetch_agmarknet_karnataka_prices(
     Returns: (records, status_code, human_message)
     Never fabricates government prices when API key or live data is unavailable.
     """
-    key = (api_key or os.environ.get("DATA_GOV_IN_API_KEY") or Config.DATA_GOV_IN_API_KEY or "").strip()
+    saved_key = get_app_setting("DATA_GOV_IN_API_KEY", db_path=db_path) or ""
+    key = (api_key or os.environ.get("DATA_GOV_IN_API_KEY") or Config.DATA_GOV_IN_API_KEY or saved_key or "").strip()
     if not key:
         return (
             [],
