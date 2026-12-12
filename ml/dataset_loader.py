@@ -130,7 +130,7 @@ CROP_PROFILES: Dict[str, Dict[str, Any]] = {
     },
     "Arecanut": {
         "ideal_rain": 2000.0, "ideal_temp": 25.0, "ideal_ph": 6.0,
-        "base_yield": 24.0, "base_price": 45500.0, "cost_per_ha": 135000.0,
+        "base_yield": 24.0, "base_price": 39500.0, "cost_per_ha": 135000.0,
         "seasons": ["Whole Year"], "soils": ["Laterite", "Red", "Loamy"],
     },
     "Coffee": {
