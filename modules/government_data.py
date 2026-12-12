@@ -102,8 +102,102 @@ def fetch_agmarknet_karnataka_prices(
         return [], "API_ERROR", f"Unable to reach data.gov.in API: {exc}"
 
 
+AGMARKNET_COMMODITY_MAP = {
+    "bajra(pearl millet/cumbu)": "Bajra",
+    "jowar(sorghum)": "Jowar",
+    "maize": "Maize",
+    "paddy(common)": "Paddy",
+    "ragi(finger millet)": "Ragi",
+    "wheat": "Wheat",
+    "cotton": "Cotton",
+    "copra": "Copra",
+    "groundnut": "Groundnut",
+    "mustard": "Mustard",
+    "safflower": "Safflower",
+    "sesamum(sesame,gingelly,til)": "Sesamum",
+    "soyabean": "Soybean",
+    "sunflower/sunflower seed": "Sunflower",
+    "bengal gram(gram)(whole)": "Bengal Gram",
+    "black gram(urd beans)(whole)": "Black Gram",
+    "green gram(moong)(whole)": "Green Gram",
+    "red gram/arhar/tur(whole)": "Tur (Arhar)",
+}
+
+
+def _parse_agmarknet_2_wide_report(lines: List[str], source_label: str) -> List[Dict[str, Any]]:
+    """Parse Agmarknet 2.0 'Marketwise Price & Arrival Report' multi-date wide CSV."""
+    header_idx = None
+    for idx, line in enumerate(lines[:10]):
+        if "Commodity" in line and "Price on " in line:
+            header_idx = idx
+            break
+    if header_idx is None:
+        return []
+
+    reader = csv.DictReader(io.StringIO("\n".join(lines[header_idx:])))
+    if not reader.fieldnames:
+        return []
+
+    price_cols = [c for c in reader.fieldnames if c and c.strip().startswith("Price on ")]
+    records: List[Dict[str, Any]] = []
+
+    for row in reader:
+        raw_comm = (row.get("Commodity") or "").strip()
+        if not raw_comm:
+            continue
+        crop_name = AGMARKNET_COMMODITY_MAP.get(raw_comm.lower(), raw_comm)
+
+        for pcol in price_cols:
+            date_str = pcol.replace("Price on ", "").strip()
+            try:
+                iso_date = datetime.strptime(date_str, "%d %b, %Y").strftime("%Y-%m-%d")
+            except ValueError:
+                continue
+
+            raw_price = (row.get(pcol) or "").strip()
+            if not raw_price or raw_price == "-":
+                continue
+            try:
+                modal_val = float(raw_price)
+            except ValueError:
+                continue
+            if modal_val <= 0:
+                continue
+
+            acol = f"Arrival on {date_str}"
+            raw_arr = (row.get(acol) or "").strip()
+            arr_qty = None
+            if raw_arr and raw_arr != "-":
+                try:
+                    arr_qty = float(raw_arr)
+                except ValueError:
+                    arr_qty = None
+
+            records.append({
+                "state": "Karnataka",
+                "district": "Karnataka State Report",
+                "market_name": "AGMARKNET Karnataka Average",
+                "crop_name": crop_name,
+                "arrival_date": iso_date,
+                "min_price": None,
+                "max_price": None,
+                "modal_price": modal_val,
+                "arrival_qty": arr_qty,
+                "source_name": source_label,
+                "is_government_verified": 1,
+            })
+
+    return records
+
+
 def parse_agmarknet_csv(file_content: str, source_label: str = "AGMARKNET Official CSV Upload") -> List[Dict[str, Any]]:
-    """Parse an official AGMARKNET / e-NAM / DES CSV export into normalized records."""
+    """Parse an official AGMARKNET / e-NAM / DES CSV export (both standard and Agmarknet 2.0 wide report)."""
+    lines = file_content.splitlines()
+    if any("Marketwise Price & Arrival Report" in l or "Price on " in l for l in lines[:8]):
+        wide_records = _parse_agmarknet_2_wide_report(lines, source_label)
+        if wide_records:
+            return wide_records
+
     reader = csv.DictReader(io.StringIO(file_content))
     records: List[Dict[str, Any]] = []
     for row in reader:

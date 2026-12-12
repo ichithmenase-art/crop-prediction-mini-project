@@ -95,3 +95,12 @@ def test_karnataka_routes(tmp_path):
         assert r3.status_code == 200
         crop_names = [c["crop_name"] for c in r3.get_json()["crops"]]
         assert "Coconut" in crop_names and "Ragi" in crop_names
+
+
+def test_agmarknet_2_wide_report_csv_parsing():
+    from pathlib import Path
+    csv_path = Path(__file__).resolve().parent.parent / "dataset" / "raw" / "agmarknet_10_12_2026.csv"
+    recs = parse_agmarknet_csv(csv_path.read_text(encoding="utf-8"), "AGMARKNET 2.0 Test")
+    assert len(recs) == 53
+    crops = {r["crop_name"] for r in recs}
+    assert {"Ragi", "Paddy", "Maize", "Cotton", "Tur (Arhar)", "Groundnut"}.issubset(crops)
