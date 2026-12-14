@@ -294,7 +294,7 @@ def price_prediction():
             for err in errors:
                 flash(err, "danger")
             return render_template("price_prediction.html", result=None, form_data=form_data), 400
-        cleaned["variety"] = form_data.get("variety", "").strip()
+        cleaned["variety"] = form_data.get("variety", "").strip() if cleaned["crop"].lower() == "arecanut" else ""
         try:
             result = predict_one_year_and_forecast(cleaned)
             if result.get("latest_historical_price", 0) > 0:

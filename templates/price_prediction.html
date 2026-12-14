@@ -24,17 +24,17 @@
         </div>
         <div class="mb-3">
           <label class="form-label small fw-semibold">{{ t.lbl_crop }}</label>
-          <select name="crop" class="form-select" required>
+          <select name="crop" id="priceCropSelect" class="form-select" required>
             {% for c in crops_list %}
               <option value="{{ c }}" {% if form_data.get('crop', 'Arecanut') == c %}selected{% endif %}>{{ c }}</option>
             {% endfor %}
           </select>
         </div>
-        <div class="mb-3">
-          <label class="form-label small fw-semibold">Variety / Grade (Optional)</label>
-          <select name="variety" class="form-select">
+        <div class="mb-3" id="varietyGroup">
+          <label class="form-label small fw-semibold">Variety / Grade (Arecanut)</label>
+          <select name="variety" id="varietySelect" class="form-select">
             <option value="">All Varieties</option>
-            {% for v in ['RASHI EDI', 'NEWRASHIEDI', 'HASA', 'BETTE', 'CHALI', 'GORABALU', 'Standard'] %}
+            {% for v in ['RASHI EDI', 'NEWRASHIEDI', 'HASA', 'BETTE', 'CHALI', 'GORABALU'] %}
               <option value="{{ v }}" {% if form_data.get('variety') == v %}selected{% endif %}>{{ v }}</option>
             {% endfor %}
           </select>
@@ -147,6 +147,26 @@
 {% endblock %}
 
 {% block scripts %}
+<script>
+(function () {
+  const cropSel = document.getElementById("priceCropSelect");
+  const varGroup = document.getElementById("varietyGroup");
+  const varSel = document.getElementById("varietySelect");
+  function toggleVariety() {
+    if (!cropSel || !varGroup) return;
+    if (cropSel.value === "Arecanut") {
+      varGroup.style.display = "block";
+    } else {
+      varGroup.style.display = "none";
+      if (varSel) varSel.value = "";
+    }
+  }
+  if (cropSel) {
+    toggleVariety();
+    cropSel.addEventListener("change", toggleVariety);
+  }
+})();
+</script>
 {% if result %}
 <script>
 {% if result.historical_dates %}
