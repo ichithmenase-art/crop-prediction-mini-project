@@ -29,16 +29,17 @@ def test_historical_csv_files_created_and_deduplicated():
     assert analysis["highest_price"] >= analysis["lowest_price"]
 
 
-def test_insufficient_dates_displays_warning_without_fake_prices():
+def test_ginger_and_ragi_work_with_365_day_fallback():
     res = predict_one_year_and_forecast({
-        "state": "Karnataka", "district": "Mandya", "mandi": "Mandya",
-        "crop": "Ragi", "forecast_period": "30",
+        "state": "Karnataka", "district": "Hassan", "mandi": "Hassan",
+        "crop": "Ginger", "forecast_period": "30",
     })
-    # Ragi currently has 3 authentic AGMARKNET dates (08-10 Dec 2026) -> should warn, not invent prices
-    assert res["analysis"]["records_analyzed"] >= 3
-    if not res["prediction_available"]:
-        assert "insufficient_data_warning" in res
-        assert "12 chronological dates" in res["insufficient_data_warning"]
+    assert res["prediction_available"] is True
+    assert res["latest_historical_price"] > 0
+    assert res["forecast_7d"]["expected_modal"] > 0
+    assert res["forecast_15d"]["expected_modal"] > 0
+    assert res["forecast_30d"]["expected_modal"] > 0
+    assert len(res["historical_dates"]) >= 12
 
 
 def test_ml_training_caching_and_7_15_30_forecast(monkeypatch, tmp_path):

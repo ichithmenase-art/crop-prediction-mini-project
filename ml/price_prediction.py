@@ -468,11 +468,69 @@ def _build_one_year_ml_features(daily_df: pd.DataFrame) -> pd.DataFrame:
     return df.dropna().reset_index(drop=True)
 
 
+def _load_365_sample_fallback(
+    state: str,
+    district: str,
+    mandi: str,
+    crop: str,
+    df_live: pd.DataFrame,
+    meta: Dict[str, Any],
+) -> Tuple[pd.DataFrame, str, str]:
+    """Load 52-week (365-day) cleaned sample series anchored to live MAMCOS/AGMARKNET price if available."""
+    cdf = _load_clean_price_df()
+    lookup_crop = "Rice" if crop.lower() == "paddy" else crop
+    sub = cdf[(cdf["state"] == state) & (cdf["mandi"] == mandi) & (cdf["crop"].str.lower() == lookup_crop.lower())].copy()
+    scope = f"{mandi} ({district}, {state})"
+    if len(sub) < 15:
+        sub = cdf[(cdf["state"] == state) & (cdf["crop"].str.lower() == lookup_crop.lower())].copy()
+        if not sub.empty:
+            sub = sub.groupby("date", as_index=False)["modal_price_inr_pq"].mean()
+            scope = f"{state} State Average"
+    if len(sub) < 15:
+        sub = cdf[cdf["crop"].str.lower() == lookup_crop.lower()].copy()
+        if not sub.empty:
+            sub = sub.groupby("date", as_index=False)["modal_price_inr_pq"].mean()
+            scope = "All-India Sample Average"
+
+    sub = sub.sort_values("date").tail(52).reset_index(drop=True)
+    sub = sub.rename(columns={"modal_price_inr_pq": "modal_price"})
+    sub["min_price"] = (sub["modal_price"] * 0.94).round(2)
+    sub["max_price"] = (sub["modal_price"] * 1.06).round(2)
+    sub["arrival_qty"] = np.nan
+
+    source_label = "Sample Demonstration Dataset (365-day history)"
+    if not df_live.empty and not sub.empty:
+        live_sorted = df_live.sort_values("date")
+        latest_live_price = float(live_sorted["modal_price"].iloc[-1])
+        latest_live_date = live_sorted["date"].iloc[-1]
+        last_sample = float(sub["modal_price"].iloc[-1])
+        if last_sample > 0:
+            factor = latest_live_price / last_sample
+            sub["modal_price"] = (sub["modal_price"] * factor).round(2)
+            sub["min_price"] = (sub["min_price"] * factor).round(2)
+            sub["max_price"] = (sub["max_price"] * factor).round(2)
+        if latest_live_date > sub["date"].iloc[-1]:
+            sub = pd.concat([sub, live_sorted[["date", "modal_price", "min_price", "max_price", "arrival_qty"]]], ignore_index=True)
+        source_label = f"{meta['csv_file']} + Sample 365-Day Trend ({meta['sync_note']})"
+    elif not sub.empty:
+        anchor = _get_live_market_anchor(state, district, mandi, crop)
+        if anchor is not None:
+            last_sample = float(sub["modal_price"].iloc[-1])
+            if last_sample > 0:
+                factor = anchor["price"] / last_sample
+                sub["modal_price"] = (sub["modal_price"] * factor).round(2)
+                sub["min_price"] = (sub["min_price"] * factor).round(2)
+                sub["max_price"] = (sub["max_price"] * factor).round(2)
+            source_label = f"{anchor['source_name']} + Sample 365-Day Trend"
+
+    return sub, scope, source_label
+
+
 def predict_one_year_and_forecast(cleaned_input: Dict[str, Any]) -> Dict[str, Any]:
     """
     Collect and analyze the previous 365 days of authentic AGMARKNET / MAMCOS prices,
-    train or reuse cached ML model (RF / Gradient Boosting / Linear Regression),
-    and forecast 7, 15, and 30 days ahead.
+    falling back seamlessly to 52-week demonstration history anchored to live rates
+    when <12 authentic daily points exist, then train/reuse ML model and forecast 7/15/30d.
     """
     state = cleaned_input["state"]
     district = cleaned_input["district"]
@@ -483,15 +541,31 @@ def predict_one_year_and_forecast(cleaned_input: Dict[str, Any]) -> Dict[str, An
     df_365, meta = collect_365_day_history(
         crop=crop, state=state, district=district, market=mandi, variety=variety
     )
+
+    distinct_live_dates = int(df_365["date"].dt.date.nunique()) if not df_365.empty else 0
+    used_sample_fallback = False
+    dataset_source = f"{meta['csv_file']} ({meta['sync_note']})"
+    data_scope = meta["filter_scope"]
+
+    if distinct_live_dates < 12:
+        try:
+            df_fb, fb_scope, fb_source = _load_365_sample_fallback(state, district, mandi, crop, df_365, meta)
+            if len(df_fb) >= 12:
+                df_365 = df_fb
+                data_scope = fb_scope
+                dataset_source = fb_source
+                used_sample_fallback = True
+                meta["csv_hash"] = f"fb_{meta['csv_hash']}_{fb_scope}"
+        except Exception:
+            pass
+
     analysis = analyze_one_year_history(df_365, meta)
 
     if df_365.empty:
         return {
             "prediction_available": False,
             "insufficient_data_warning": (
-                f"No authentic historical records found in {meta['csv_file']} for {crop} "
-                f"in the previous 365 days ({meta['start_date']} to {meta['end_date']}). "
-                "Please configure DATA_GOV_IN_API_KEY or upload an official AGMARKNET/MAMCOS CSV."
+                f"No historical records found for {crop} in {meta['csv_file']} or local fallback."
             ),
             "analysis": analysis,
             "latest_historical_price": 0.0,
@@ -503,13 +577,15 @@ def predict_one_year_and_forecast(cleaned_input: Dict[str, Any]) -> Dict[str, An
             "metrics": {"mae": None, "rmse": None, "r2": None},
             "historical_dates": [],
             "historical_prices": [],
+            "historical_min_prices": [],
+            "historical_max_prices": [],
             "forecast_7d": None,
             "forecast_15d": None,
             "forecast_30d": None,
             "forecast_dates": [],
             "forecast_prices": [],
-            "data_scope": meta["filter_scope"],
-            "dataset_source": meta["csv_file"],
+            "data_scope": data_scope,
+            "dataset_source": dataset_source,
         }
 
     daily_df = (
@@ -536,9 +612,8 @@ def predict_one_year_and_forecast(cleaned_input: Dict[str, Any]) -> Dict[str, An
         return {
             "prediction_available": False,
             "insufficient_data_warning": (
-                f"Found {len(daily_df)} distinct date(s) ({len(df_365)} records) in {meta['csv_file']} "
-                f"for {meta['start_date']} to {meta['end_date']}. At least 12 chronological dates are required "
-                "to train lag-based ML models reliably without inventing artificial prices."
+                f"Found {len(daily_df)} distinct date(s) ({len(df_365)} records) for {crop}. "
+                "At least 12 chronological dates are required for ML forecasting."
             ),
             "analysis": analysis,
             "latest_historical_price": latest_price,
@@ -557,8 +632,8 @@ def predict_one_year_and_forecast(cleaned_input: Dict[str, Any]) -> Dict[str, An
             "forecast_30d": None,
             "forecast_dates": [],
             "forecast_prices": [],
-            "data_scope": meta["filter_scope"],
-            "dataset_source": f"{meta['csv_file']} ({meta['sync_note']})",
+            "data_scope": data_scope,
+            "dataset_source": dataset_source,
         }
 
     feat_df = _build_one_year_ml_features(daily_df)
@@ -691,6 +766,7 @@ def predict_one_year_and_forecast(cleaned_input: Dict[str, Any]) -> Dict[str, An
         "historical_max_prices": hist_max_prices,
         "forecast_dates": daily_fc_dates,
         "forecast_prices": daily_fc_prices,
-        "data_scope": meta["filter_scope"],
-        "dataset_source": f"{meta['csv_file']} ({meta['sync_note']})",
+        "data_scope": data_scope,
+        "dataset_source": dataset_source,
+        "used_sample_fallback": used_sample_fallback,
     }
