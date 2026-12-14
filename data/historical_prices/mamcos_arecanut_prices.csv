@@ -85,3 +85,7 @@ date,state,district,market,crop,variety,min_price,max_price,modal_price,arrival_
 2026-12-12,Karnataka,Chikkamagaluru,MAMCOS Koppa (BETTE),Arecanut,Standard,48009.0,54699.0,51099.0,,MAMCOS Official Rates (mamcos.info)
 2026-12-12,Karnataka,Chikkamagaluru,MAMCOS Koppa (HASA),Arecanut,Standard,56359.0,71000.0,64700.0,,MAMCOS Official Rates (mamcos.info)
 2026-12-14,Karnataka,Chikkamagaluru,MAMCOS Birur,Arecanut,NEWRASHIEDI,37299.0,43569.0,40766.0,,MAMCOS Official Live Rates (mamcos.info)
+2026-12-14,Karnataka,Shivamogga,APMC Shivamogga,Arecanut,SARAKU,77100,92520,77100,,APMC Shivamogga (Dec 2026)
+2026-12-14,Karnataka,Shivamogga,APMC Shivamogga,Arecanut,BETTE,48220,55199,54199,,APMC Shivamogga (Dec 2026)
+2026-12-14,Karnataka,Shivamogga,APMC Shivamogga,Arecanut,RASHI EDI,37899,44069,42469,,APMC Shivamogga (Dec 2026)
+2026-12-14,Karnataka,Shivamogga,APMC Shivamogga,Arecanut,GORABALU,28000,35409,30089,,APMC Shivamogga (Dec 2026)
