@@ -89,3 +89,7 @@ date,state,district,market,crop,variety,min_price,max_price,modal_price,arrival_
 2026-12-14,Karnataka,Shivamogga,APMC Shivamogga,Arecanut,BETTE,48220,55199,54199,,APMC Shivamogga (Dec 2026)
 2026-12-14,Karnataka,Shivamogga,APMC Shivamogga,Arecanut,RASHI EDI,37899,44069,42469,,APMC Shivamogga (Dec 2026)
 2026-12-14,Karnataka,Shivamogga,APMC Shivamogga,Arecanut,GORABALU,28000,35409,30089,,APMC Shivamogga (Dec 2026)
+2026-12-14,Karnataka,Shivamogga,APMC Shivamogga (GORABALU),Arecanut,Standard,28000.0,35409.0,30089.0,,APMC Shivamogga (Dec 2026)
+2026-12-14,Karnataka,Shivamogga,APMC Shivamogga (RASHI EDI),Arecanut,Standard,37899.0,44069.0,42469.0,,APMC Shivamogga (Dec 2026)
+2026-12-14,Karnataka,Shivamogga,APMC Shivamogga (BETTE),Arecanut,Standard,48220.0,55199.0,54199.0,,APMC Shivamogga (Dec 2026)
+2026-12-14,Karnataka,Shivamogga,APMC Shivamogga (SARAKU),Arecanut,Standard,77100.0,92520.0,77100.0,,APMC Shivamogga (Dec 2026)
