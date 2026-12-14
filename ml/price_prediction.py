@@ -523,6 +523,14 @@ def predict_one_year_and_forecast(cleaned_input: Dict[str, Any]) -> Dict[str, An
     latest_price = round(float(daily_df["modal_price"].iloc[-1]), 2)
     hist_dates = [d.strftime("%Y-%m-%d") for d in daily_df["date"]]
     hist_prices = [round(float(p), 2) for p in daily_df["modal_price"]]
+    hist_min_prices = [
+        round(float(mn), 2) if pd.notna(mn) else round(float(md), 2)
+        for mn, md in zip(daily_df["min_price"], daily_df["modal_price"])
+    ]
+    hist_max_prices = [
+        round(float(mx), 2) if pd.notna(mx) else round(float(md), 2)
+        for mx, md in zip(daily_df["max_price"], daily_df["modal_price"])
+    ]
 
     if len(daily_df) < 12:
         return {
@@ -542,6 +550,8 @@ def predict_one_year_and_forecast(cleaned_input: Dict[str, Any]) -> Dict[str, An
             "metrics": {"mae": None, "rmse": None, "r2": None},
             "historical_dates": hist_dates,
             "historical_prices": hist_prices,
+            "historical_min_prices": hist_min_prices,
+            "historical_max_prices": hist_max_prices,
             "forecast_7d": None,
             "forecast_15d": None,
             "forecast_30d": None,
@@ -677,6 +687,8 @@ def predict_one_year_and_forecast(cleaned_input: Dict[str, Any]) -> Dict[str, An
         "forecast_30d": h30,
         "historical_dates": hist_dates,
         "historical_prices": hist_prices,
+        "historical_min_prices": hist_min_prices,
+        "historical_max_prices": hist_max_prices,
         "forecast_dates": daily_fc_dates,
         "forecast_prices": daily_fc_prices,
         "data_scope": meta["filter_scope"],

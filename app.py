@@ -41,7 +41,13 @@ from ml.data_validation import (
 )
 from ml.dataset_loader import CROP_PROFILES, LOCATION_METADATA, fetch_nasa_power_weather
 from ml.price_prediction import predict_crop_price, predict_one_year_and_forecast
-from modules.historical_collector import ensure_historical_csvs
+from modules.historical_collector import (
+    AGMARKNET_CSV,
+    MAMCOS_CSV,
+    _merge_into_csv,
+    _normalize_row,
+    ensure_historical_csvs,
+)
 from ml.yield_prediction import load_yield_artifact, predict_crop_yield
 from modules.data_updater import get_sync_status_summary, run_daily_sync
 from modules.database_manager import (
@@ -313,6 +319,32 @@ def price_prediction():
             return render_template("price_prediction.html", result=None, form_data=form_data), 500
 
     return render_template("price_prediction.html", result=result, form_data=form_data)
+
+
+@app.route("/price-prediction/upload-csv", methods=["POST"])
+@login_required
+def price_prediction_upload_csv():
+    """Upload a 1-year AGMARKNET or MAMCOS CSV directly into data/historical_prices/."""
+    file = request.files.get("csv_file")
+    dataset_type = request.form.get("dataset_type", "agmarknet")
+    if not file or not file.filename:
+        flash("Please select a historical CSV file to upload.", "warning")
+        return redirect(url_for("price_prediction"))
+    try:
+        content = file.read().decode("utf-8", errors="ignore")
+        parsed = parse_agmarknet_csv(content, source_label=f"User Historical CSV ({file.filename})")
+        normalized = []
+        for r in parsed:
+            norm = _normalize_row(r, f"User Historical CSV ({file.filename})")
+            if norm:
+                normalized.append(norm)
+        target_csv = MAMCOS_CSV if dataset_type == "mamcos" else AGMARKNET_CSV
+        added = _merge_into_csv(target_csv, normalized)
+        upsert_government_prices(parsed, db_path=app.config["DATABASE_PATH"])
+        flash(f"Imported {len(normalized)} historical rows from {file.filename} ({added} new added to {target_csv.name}).", "success")
+    except Exception as exc:
+        flash(f"Failed to import historical CSV: {exc}", "danger")
+    return redirect(url_for("price_prediction"))
 
 
 @app.route("/profit", methods=["GET", "POST"])

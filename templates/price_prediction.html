@@ -46,6 +46,23 @@
         <button type="submit" class="btn btn-agri w-100 py-2">{{ t.btn_submit }}</button>
       </form>
     </div>
+
+    <div class="card card-agri p-4 mt-3">
+      <h6 class="section-title mb-2"><i class="bi bi-cloud-upload me-1"></i>Upload 1-Year Historical CSV Dataset</h6>
+      <p class="small text-muted mb-2">
+        Need 12+ chronological dates for ML forecasting? Upload a 1-year CSV from
+        <a href="https://agmarknet.gov.in/" target="_blank">AGMARKNET</a> or MAMCOS.
+      </p>
+      <form method="POST" action="{{ url_for('price_prediction_upload_csv') }}" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+        <select name="dataset_type" class="form-select form-select-sm mb-2">
+          <option value="agmarknet">AGMARKNET (All Crops &rarr; agmarknet_prices.csv)</option>
+          <option value="mamcos">MAMCOS (Arecanut &rarr; mamcos_arecanut_prices.csv)</option>
+        </select>
+        <input type="file" name="csv_file" accept=".csv" class="form-control form-control-sm mb-2" required />
+        <button type="submit" class="btn btn-outline-success btn-sm w-100">Upload Historical CSV</button>
+      </form>
+    </div>
   </div>
 
   <div class="col-lg-8">
@@ -170,21 +187,42 @@
 {% if result %}
 <script>
 {% if result.historical_dates %}
-new Chart(document.getElementById("historical365Chart"), {
-  type: "line",
-  data: {
-    labels: {{ result.historical_dates | tojson }},
-    datasets: [{
-      label: "Actual Historical Modal Price (₹/q)",
-      data: {{ result.historical_prices | tojson }},
-      borderColor: "#1b5e20",
-      backgroundColor: "rgba(46, 125, 50, 0.1)",
-      fill: true,
-      tension: 0.2
-    }]
-  },
-  options: { responsive: true }
-});
+const hDates = {{ result.historical_dates | tojson }};
+const hModal = {{ result.historical_prices | tojson }};
+const hMin = {{ result.historical_min_prices | tojson }};
+const hMax = {{ result.historical_max_prices | tojson }};
+
+if (hDates.length === 1) {
+  new Chart(document.getElementById("historical365Chart"), {
+    type: "bar",
+    data: {
+      labels: ["Minimum (" + hDates[0] + ")", "Modal (" + hDates[0] + ")", "Maximum (" + hDates[0] + ")"],
+      datasets: [{
+        label: "Price (₹/quintal)",
+        data: [hMin[0], hModal[0], hMax[0]],
+        backgroundColor: ["#ef5350", "#1b5e20", "#43a047"]
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: false } }
+    }
+  });
+} else {
+  new Chart(document.getElementById("historical365Chart"), {
+    type: "line",
+    data: {
+      labels: hDates,
+      datasets: [
+        { label: "Modal Price (₹/q)", data: hModal, borderColor: "#1b5e20", backgroundColor: "rgba(46, 125, 50, 0.1)", fill: true, pointRadius: 4, tension: 0.2 },
+        { label: "Max Price (₹/q)", data: hMax, borderColor: "#66bb6a", borderDash: [4, 3], pointRadius: 3, tension: 0.2 },
+        { label: "Min Price (₹/q)", data: hMin, borderColor: "#ef5350", borderDash: [4, 3], pointRadius: 3, tension: 0.2 }
+      ]
+    },
+    options: { responsive: true }
+  });
+}
 {% endif %}
 {% if result.prediction_available %}
 new Chart(document.getElementById("futureForecastChart"), {
