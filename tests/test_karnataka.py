@@ -104,3 +104,24 @@ def test_agmarknet_2_wide_report_csv_parsing():
     assert len(recs) == 53
     crops = {r["crop_name"] for r in recs}
     assert {"Ragi", "Paddy", "Maize", "Cotton", "Tur (Arhar)", "Groundnut"}.issubset(crops)
+
+
+def test_region_specific_crop_recommendations():
+    from ml.crop_recommendation import recommend_top_crops
+
+    base = {
+        "state": "Karnataka", "season": "Kharif", "land_area_acres": 2.5,
+        "soil_type": "Black", "soil_ph": 6.8, "nitrogen": 130.0,
+        "phosphorus": 60.0, "potassium": 120.0, "rainfall": 600.0,
+        "temperature": 27.0, "humidity": 65.0, "fertilizer_usage": 140.0, "irrigation": "Yes",
+    }
+    vij = recommend_top_crops({**base, "district": "Vijayapura"}, top_n=5)
+    vij_crops = {c["crop"] for c in vij["top_crops"]}
+    assert "Arecanut" not in vij_crops
+    assert "Coffee" not in vij_crops
+    assert "Cardamom (Yalakki)" not in vij_crops
+
+    smg = recommend_top_crops({**base, "district": "Shivamogga", "soil_type": "Red", "rainfall": 1500.0}, top_n=5)
+    smg_crops = {c["crop"] for c in smg["top_crops"]}
+    assert "Raisins" not in smg_crops
+    assert "Pomegranate" not in smg_crops

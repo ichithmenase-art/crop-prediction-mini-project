@@ -6,6 +6,7 @@ from config import Config
 from ml.dataset_loader import CROP_PROFILES, LOCATION_METADATA
 from ml.price_prediction import fast_forecast_price
 from ml.yield_prediction import predict_crop_yield
+from modules.district_manager import get_crops_for_district
 
 
 def calculate_profit(
@@ -66,10 +67,32 @@ def recommend_top_crops(cleaned_input: Dict[str, Any], top_n: int = 5) -> Dict[s
     recommendations: List[Dict[str, Any]] = []
     skipped_crops: List[str] = []
 
-    for crop_name, prof in CROP_PROFILES.items():
-        # Filter out crops clearly incompatible with season unless Whole Year
-        if season != "Whole Year" and season not in prof["seasons"] and "Whole Year" not in prof["seasons"]:
-            continue
+    # Restrict Karnataka districts to their regionally suitable crops
+    regional_names: Optional[List[str]] = None
+    if state.lower() == "karnataka":
+        dist_crops = get_crops_for_district(district)
+        if dist_crops:
+            mapped: List[str] = []
+            for dc in dist_crops:
+                cname = "Rice" if dc["crop_name"] == "Paddy" else dc["crop_name"]
+                if cname in CROP_PROFILES and cname not in mapped:
+                    mapped.append(cname)
+            if mapped:
+                regional_names = mapped
+
+    candidate_items = [
+        (c, CROP_PROFILES[c]) for c in regional_names
+    ] if regional_names else list(CROP_PROFILES.items())
+
+    # Filter by season when enough season-compatible regional crops exist
+    season_filtered = [
+        (c, p) for c, p in candidate_items
+        if season == "Whole Year" or season in p["seasons"] or "Whole Year" in p["seasons"]
+    ]
+    if len(season_filtered) >= 2:
+        candidate_items = season_filtered
+
+    for crop_name, prof in candidate_items:
 
         try:
             yield_inp = {**cleaned_input, "crop": crop_name}
