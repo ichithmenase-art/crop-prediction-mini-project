@@ -4,7 +4,7 @@ from typing import Any, Dict, List, Optional
 
 from config import Config
 from ml.dataset_loader import CROP_PROFILES, LOCATION_METADATA
-from ml.price_prediction import predict_crop_price
+from ml.price_prediction import fast_forecast_price
 from ml.yield_prediction import predict_crop_yield
 
 
@@ -75,14 +75,13 @@ def recommend_top_crops(cleaned_input: Dict[str, Any], top_n: int = 5) -> Dict[s
             yield_inp = {**cleaned_input, "crop": crop_name}
             y_res = predict_crop_yield(yield_inp)
 
-            price_inp = {
-                "state": state,
-                "district": district,
-                "mandi": default_mandi,
-                "crop": crop_name,
-                "forecast_period": 30,
-            }
-            p_res = predict_crop_price(price_inp)
+            p_res = fast_forecast_price(
+                state=state,
+                district=district,
+                mandi=default_mandi,
+                crop=crop_name,
+                forecast_days=30,
+            )
 
             profit_res = calculate_profit(
                 predicted_yield_qph=y_res["predicted_yield_qph"],

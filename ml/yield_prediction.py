@@ -1,5 +1,6 @@
 """Crop Yield Prediction ML pipeline (Linear Regression, Random Forest, XGBoost)."""
 
+from functools import lru_cache
 from typing import Any, Dict, List, Tuple
 import joblib
 import numpy as np
@@ -147,8 +148,9 @@ def train_and_evaluate_yield_models(df: pd.DataFrame) -> Dict[str, Any]:
     return artifact
 
 
+@lru_cache(maxsize=1)
 def load_yield_artifact() -> Dict[str, Any]:
-    """Load saved yield model artifact from disk."""
+    """Load saved yield model artifact from disk (cached in memory for fast predictions)."""
     if not Config.YIELD_MODEL_PATH.exists():
         raise FileNotFoundError(
             f"Trained yield model not found at {Config.YIELD_MODEL_PATH}. Run ml/train_models.py first."

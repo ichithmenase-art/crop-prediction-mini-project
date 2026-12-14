@@ -2,6 +2,7 @@
 
 import warnings
 from datetime import timedelta
+from functools import lru_cache
 from typing import Any, Dict, List, Optional, Tuple
 
 import joblib
@@ -166,6 +167,7 @@ def benchmark_price_models(df_price: pd.DataFrame) -> Dict[str, Any]:
     return artifact
 
 
+@lru_cache(maxsize=1)
 def _load_clean_price_df() -> pd.DataFrame:
     clean_path = Config.DATASET_PROCESSED_DIR / "mandi_prices_clean.csv"
     if not clean_path.exists():
@@ -175,6 +177,41 @@ def _load_clean_price_df() -> pd.DataFrame:
     df = pd.read_csv(clean_path)
     df["date"] = pd.to_datetime(df["date"])
     return df
+
+
+def fast_forecast_price(
+    state: str, district: str, mandi: str, crop: str, forecast_days: int = 30
+) -> Dict[str, Any]:
+    """Fast ARIMA(1,1,0) + live-anchor forecast for multi-crop recommendation ranking."""
+    df = _load_clean_price_df()
+    sub = df[(df["state"] == state) & (df["mandi"] == mandi) & (df["crop"] == crop)]
+    if len(sub) < 16:
+        sub = df[(df["state"] == state) & (df["crop"] == crop)].groupby("date", as_index=False)["modal_price_inr_pq"].mean()
+    if len(sub) < 16:
+        sub = df[df["crop"] == crop].groupby("date", as_index=False)["modal_price_inr_pq"].mean()
+    if sub.empty:
+        raise ValueError(f"Insufficient price data for {crop}")
+
+    sub = sub.sort_values("date").reset_index(drop=True)
+    anchor = _get_live_market_anchor(state, district, mandi, crop)
+    if anchor is not None:
+        last_p = float(sub["modal_price_inr_pq"].iloc[-1])
+        if last_p > 0:
+            sub = sub.copy()
+            sub["modal_price_inr_pq"] = sub["modal_price_inr_pq"] * (anchor["price"] / last_p)
+
+    vals = sub["modal_price_inr_pq"].to_numpy(dtype=float)
+    latest_price = round(float(vals[-1]), 2)
+    n_steps = max(2, int(np.ceil(forecast_days / 7.0)))
+    try:
+        fitted = ARIMA(vals[-40:], order=(1, 1, 0), enforce_stationarity=False, enforce_invertibility=False).fit()
+        pred_price = round(float(np.clip(fitted.forecast(steps=n_steps)[-1], 50.0, None)), 2)
+    except Exception:
+        pred_price = latest_price
+
+    pct = ((pred_price - latest_price) / latest_price) * 100.0 if latest_price > 0 else 0.0
+    trend = f"Rising (+{pct:.1f}%)" if pct > 2.0 else (f"Falling ({pct:.1f}%)" if pct < -2.0 else f"Stable ({pct:+.1f}%)")
+    return {"predicted_price": pred_price, "expected_trend": trend}
 
 
 def _get_live_market_anchor(
@@ -299,7 +336,7 @@ def predict_crop_price(cleaned_input: Dict[str, Any]) -> Dict[str, Any]:
         except Exception:
             pass
         try:
-            l_test_pred, _, _ = _fit_and_eval_lstm(train, test, seq_len=min(8, len(train) // 2), epochs=40)
+            l_test_pred, _, _ = _fit_and_eval_lstm(train, test, seq_len=min(8, len(train) // 2), epochs=20)
             eval_results["LSTM"] = compute_forecast_metrics(test, l_test_pred)
         except Exception:
             pass
@@ -333,7 +370,7 @@ def predict_crop_price(cleaned_input: Dict[str, Any]) -> Dict[str, Any]:
         opt = torch.optim.Adam(lstm_model.parameters(), lr=0.015)
         loss_fn = nn.MSELoss()
         lstm_model.train()
-        for _ in range(45):
+        for _ in range(20):
             opt.zero_grad()
             loss = loss_fn(lstm_model(X_t), y_t)
             loss.backward()
