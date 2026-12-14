@@ -80,7 +80,7 @@
         <span class="badge bg-secondary">RMSE: ₹{{ result.metrics.rmse }}/q</span>
       </div>
 
-      <h6 class="fw-bold">Historical vs Model-Generated Forecast</h6>
+      <h6 class="fw-bold">Current Price vs Predicted Forecast</h6>
       <canvas id="priceForecastChart" height="170" class="mb-3"></canvas>
 
       <h6 class="fw-bold">{{ t.limitations }}</h6>
@@ -124,22 +124,22 @@
 </script>
 {% if result %}
 <script>
-const histDates = {{ result.historical_dates | tojson }};
-const histPrices = {{ result.historical_prices | tojson }};
+const currentDate = {{ result.latest_historical_date | tojson }};
+const currentPrice = {{ result.latest_historical_price | tojson }};
 const fcDates = {{ result.forecast_dates | tojson }};
 const fcPrices = {{ result.forecast_prices | tojson }};
 
-const allLabels = histDates.concat(fcDates);
-const histSeries = histPrices.concat(new Array(fcDates.length).fill(null));
-const fcSeries = new Array(histPrices.length - 1).fill(null).concat([histPrices[histPrices.length - 1]]).concat(fcPrices);
+const allLabels = [currentDate].concat(fcDates);
+const currentSeries = [currentPrice].concat(new Array(fcDates.length).fill(null));
+const fcSeries = [currentPrice].concat(fcPrices);
 
 new Chart(document.getElementById("priceForecastChart"), {
   type: "line",
   data: {
     labels: allLabels,
     datasets: [
-      { label: "Historical Modal Price (₹/q)", data: histSeries, borderColor: "#2e7d32", tension: 0.25 },
-      { label: "Predicted Forecast (₹/q)", data: fcSeries, borderColor: "#f9a825", borderDash: [6, 4], tension: 0.25 }
+      { label: "Current Price (₹/q)", data: currentSeries, borderColor: "#1b5e20", backgroundColor: "#1b5e20", pointRadius: 6, showLine: false },
+      { label: "Predicted Price (₹/q)", data: fcSeries, borderColor: "#f9a825", borderDash: [6, 4], pointRadius: 4, tension: 0.25 }
     ]
   },
   options: { responsive: true }
