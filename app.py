@@ -302,15 +302,11 @@ def price_prediction():
             return render_template("price_prediction.html", result=None, form_data=form_data), 400
         cleaned["variety"] = form_data.get("variety", "").strip() if cleaned["crop"].lower() == "arecanut" else ""
         try:
-            result = predict_one_year_and_forecast(cleaned)
-            if result.get("latest_historical_price", 0) > 0:
-                save_price_prediction(session["user_id"], cleaned, result, app.config["DATABASE_PATH"])
-                session["last_price_pq"] = result["predicted_price"]
-                session["last_crop"] = cleaned["crop"]
-            if result.get("prediction_available"):
-                flash("1-year historical analysis and future price forecast generated.", "success")
-            else:
-                flash(result.get("insufficient_data_warning", "Insufficient historical data for ML forecasting."), "warning")
+            result = predict_crop_price(cleaned)
+            save_price_prediction(session["user_id"], cleaned, result, app.config["DATABASE_PATH"])
+            session["last_price_pq"] = result["predicted_price"]
+            session["last_crop"] = cleaned["crop"]
+            flash("Market price forecast generated and saved to your history.", "success")
         except (FileNotFoundError, ValueError) as exc:
             flash(str(exc), "danger")
             return render_template("price_prediction.html", result=None, form_data=form_data), 400

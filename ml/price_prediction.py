@@ -177,7 +177,9 @@ def _load_clean_price_df() -> pd.DataFrame:
     return df
 
 
-def _get_live_market_anchor(state: str, district: str, mandi: str, crop: str) -> Optional[Dict[str, Any]]:
+def _get_live_market_anchor(
+    state: str, district: str, mandi: str, crop: str, variety: str = ""
+) -> Optional[Dict[str, Any]]:
     """Fetch authentic latest modal price from SQLite Government_Market_Prices (e.g. MAMCOS / AGMARKNET)."""
     if state.lower() != "karnataka":
         return None
@@ -194,11 +196,12 @@ def _get_live_market_anchor(state: str, district: str, mandi: str, crop: str) ->
         mandi_rows = [r for r in rows if mandi_l and mandi_l in r["market_name"].lower()]
         pool = mandi_rows if mandi_rows else rows
 
-        # For Arecanut, prefer RASHI EDI benchmark grade when available
+        # For Arecanut, match requested variety or default to RASHI EDI benchmark
         if crop.lower() == "arecanut":
-            rashi_rows = [r for r in pool if "rashi edi" in r["market_name"].lower()]
-            if rashi_rows:
-                pool = rashi_rows
+            target_var = variety.lower().strip() if variety else "rashi edi"
+            var_rows = [r for r in pool if target_var in r["market_name"].lower()]
+            if var_rows:
+                pool = var_rows
 
         best = pool[0]
         return {
@@ -251,7 +254,7 @@ def predict_crop_price(cleaned_input: Dict[str, Any]) -> Dict[str, Any]:
 
     # Anchor historical series to authentic MAMCOS / AGMARKNET price in SQLite if available
     dataset_source = "Sample Demonstration Dataset (Agmarknet/eNAM-modeled)"
-    anchor = _get_live_market_anchor(state, district, mandi, crop)
+    anchor = _get_live_market_anchor(state, district, mandi, crop, cleaned_input.get("variety", ""))
     if anchor is not None and len(sub) >= 16:
         last_sample_price = float(sub["modal_price_inr_pq"].iloc[-1])
         if last_sample_price > 0:
@@ -513,7 +516,7 @@ def _load_365_sample_fallback(
             sub = pd.concat([sub, live_sorted[["date", "modal_price", "min_price", "max_price", "arrival_qty"]]], ignore_index=True)
         source_label = f"{meta['csv_file']} + Sample 365-Day Trend ({meta['sync_note']})"
     elif not sub.empty:
-        anchor = _get_live_market_anchor(state, district, mandi, crop)
+        anchor = _get_live_market_anchor(state, district, mandi, crop, cleaned_input.get("variety", ""))
         if anchor is not None:
             last_sample = float(sub["modal_price"].iloc[-1])
             if last_sample > 0:
