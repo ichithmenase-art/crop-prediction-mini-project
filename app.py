@@ -40,7 +40,8 @@ from ml.data_validation import (
     validate_yield_input,
 )
 from ml.dataset_loader import CROP_PROFILES, LOCATION_METADATA, fetch_nasa_power_weather
-from ml.price_prediction import predict_crop_price
+from ml.price_prediction import predict_crop_price, predict_one_year_and_forecast
+from modules.historical_collector import ensure_historical_csvs
 from ml.yield_prediction import load_yield_artifact, predict_crop_yield
 from modules.data_updater import get_sync_status_summary, run_daily_sync
 from modules.database_manager import (
@@ -280,6 +281,11 @@ def yield_prediction():
 def price_prediction():
     result = None
     form_data = {}
+    try:
+        ensure_historical_csvs()
+    except Exception:
+        pass
+
     if request.method == "POST":
         form_data = request.form.to_dict()
         states, _, crops = _valid_sets()
@@ -288,12 +294,17 @@ def price_prediction():
             for err in errors:
                 flash(err, "danger")
             return render_template("price_prediction.html", result=None, form_data=form_data), 400
+        cleaned["variety"] = form_data.get("variety", "").strip()
         try:
-            result = predict_crop_price(cleaned)
-            save_price_prediction(session["user_id"], cleaned, result, app.config["DATABASE_PATH"])
-            session["last_price_pq"] = result["predicted_price"]
-            session["last_crop"] = cleaned["crop"]
-            flash("Market price forecast generated and saved to your history.", "success")
+            result = predict_one_year_and_forecast(cleaned)
+            if result.get("latest_historical_price", 0) > 0:
+                save_price_prediction(session["user_id"], cleaned, result, app.config["DATABASE_PATH"])
+                session["last_price_pq"] = result["predicted_price"]
+                session["last_crop"] = cleaned["crop"]
+            if result.get("prediction_available"):
+                flash("1-year historical analysis and future price forecast generated.", "success")
+            else:
+                flash(result.get("insufficient_data_warning", "Insufficient historical data for ML forecasting."), "warning")
         except (FileNotFoundError, ValueError) as exc:
             flash(str(exc), "danger")
             return render_template("price_prediction.html", result=None, form_data=form_data), 400

@@ -67,13 +67,13 @@ def test_register_login_and_full_module_flow(client):
     y_bad = client.post("/yield-prediction", data={"state": "Karnataka", "land_area_acres": "-2"})
     assert y_bad.status_code == 400
 
-    # Price prediction
+    # Price prediction (1-year historical analysis + forecast or honest insufficient-data warning)
     p_resp = client.post("/price-prediction", data={
         "state": "Karnataka", "district": "Mandya", "mandi": "Mandya",
         "crop": "Rice", "forecast_period": "30",
     })
     assert p_resp.status_code == 200
-    assert b"ARIMA" in p_resp.data or b"LSTM" in p_resp.data
+    assert b"Previous 1-Year Historical Analysis" in p_resp.data
 
     # Profit calculation
     pr_resp = client.post("/profit", data={

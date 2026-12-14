@@ -9,11 +9,15 @@ import numpy as np
 import pandas as pd
 import torch
 import torch.nn as nn
+from sklearn.ensemble import GradientBoostingRegressor, RandomForestRegressor
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 from sklearn.preprocessing import MinMaxScaler
 from statsmodels.tsa.arima.model import ARIMA
 
 from config import Config
 from ml.model_evaluation import compute_forecast_metrics
+from modules.historical_collector import collect_365_day_history
 
 warnings.filterwarnings("ignore")
 
@@ -381,4 +385,300 @@ def predict_crop_price(cleaned_input: Dict[str, Any]) -> Dict[str, Any]:
         "forecast_prices": [round(float(p), 2) for p in future_vals],
         "limitations": limitations,
         "dataset_source": dataset_source,
+    }
+
+
+def analyze_one_year_history(df_365: pd.DataFrame, meta: Dict[str, Any]) -> Dict[str, Any]:
+    """Compute comprehensive 365-day historical market statistics from authentic CSV records."""
+    if df_365.empty:
+        return {
+            "analysis_start_date": meta["start_date"],
+            "analysis_end_date": meta["end_date"],
+            "records_analyzed": 0,
+            "distinct_dates": 0,
+            "avg_price": None,
+            "highest_price": None,
+            "lowest_price": None,
+            "price_std": None,
+            "volatility_pct": None,
+            "total_arrival_qty": None,
+            "monthly_trends": [],
+            "weekly_trends": [],
+            "last_dataset_update": meta["last_updated"],
+            "csv_file": meta["csv_file"],
+            "sync_note": meta["sync_note"],
+            "filter_scope": meta["filter_scope"],
+        }
+
+    modal_s = df_365["modal_price"].astype(float)
+    avg_p = float(modal_s.mean())
+    high_p = float(df_365["max_price"].dropna().max()) if df_365["max_price"].notna().any() else float(modal_s.max())
+    low_p = float(df_365["min_price"].dropna().min()) if df_365["min_price"].notna().any() else float(modal_s.min())
+    high_p = max(high_p, float(modal_s.max()))
+    low_p = min(low_p, float(modal_s.min()))
+    std_p = float(modal_s.std(ddof=0)) if len(modal_s) > 1 else 0.0
+    vol_pct = (std_p / avg_p * 100.0) if avg_p > 0 else 0.0
+
+    arr_total = float(df_365["arrival_qty"].dropna().sum()) if df_365["arrival_qty"].notna().any() else None
+
+    df_t = df_365.copy()
+    df_t["ym"] = df_t["date"].dt.strftime("%Y-%m")
+    df_t["yw"] = df_t["date"].dt.strftime("%Y-W%W")
+
+    monthly_trends = [
+        {"month": str(m), "avg_price": round(float(v), 2)}
+        for m, v in df_t.groupby("ym")["modal_price"].mean().items()
+    ]
+    weekly_trends = [
+        {"week": str(w), "avg_price": round(float(v), 2)}
+        for w, v in df_t.groupby("yw")["modal_price"].mean().items()
+    ][-12:]
+
+    return {
+        "analysis_start_date": meta["start_date"],
+        "analysis_end_date": meta["end_date"],
+        "records_analyzed": int(len(df_365)),
+        "distinct_dates": int(df_365["date"].dt.date.nunique()),
+        "avg_price": round(avg_p, 2),
+        "highest_price": round(high_p, 2),
+        "lowest_price": round(low_p, 2),
+        "price_std": round(std_p, 2),
+        "volatility_pct": round(vol_pct, 2),
+        "total_arrival_qty": round(arr_total, 2) if arr_total is not None else None,
+        "monthly_trends": monthly_trends,
+        "weekly_trends": weekly_trends,
+        "last_dataset_update": meta["last_updated"],
+        "csv_file": meta["csv_file"],
+        "sync_note": meta["sync_note"],
+        "filter_scope": meta["filter_scope"],
+    }
+
+
+def _build_one_year_ml_features(daily_df: pd.DataFrame) -> pd.DataFrame:
+    df = daily_df.sort_values("date").reset_index(drop=True).copy()
+    df["day_index"] = np.arange(len(df), dtype=float)
+    df["day_of_week"] = df["date"].dt.dayofweek.astype(float)
+    df["month"] = df["date"].dt.month.astype(float)
+    df["week_of_year"] = df["date"].dt.isocalendar().week.astype(float)
+    df["lag_1"] = df["modal_price"].shift(1)
+    df["lag_2"] = df["modal_price"].shift(2)
+    df["lag_3"] = df["modal_price"].shift(3)
+    df["rolling_mean_4"] = df["modal_price"].rolling(4).mean()
+    df["rolling_std_4"] = df["modal_price"].rolling(4).std(ddof=0).fillna(0.0)
+    return df.dropna().reset_index(drop=True)
+
+
+def predict_one_year_and_forecast(cleaned_input: Dict[str, Any]) -> Dict[str, Any]:
+    """
+    Collect and analyze the previous 365 days of authentic AGMARKNET / MAMCOS prices,
+    train or reuse cached ML model (RF / Gradient Boosting / Linear Regression),
+    and forecast 7, 15, and 30 days ahead.
+    """
+    state = cleaned_input["state"]
+    district = cleaned_input["district"]
+    mandi = cleaned_input["mandi"]
+    crop = cleaned_input["crop"]
+    variety = cleaned_input.get("variety", "")
+
+    df_365, meta = collect_365_day_history(
+        crop=crop, state=state, district=district, market=mandi, variety=variety
+    )
+    analysis = analyze_one_year_history(df_365, meta)
+
+    if df_365.empty:
+        return {
+            "prediction_available": False,
+            "insufficient_data_warning": (
+                f"No authentic historical records found in {meta['csv_file']} for {crop} "
+                f"in the previous 365 days ({meta['start_date']} to {meta['end_date']}). "
+                "Please configure DATA_GOV_IN_API_KEY or upload an official AGMARKNET/MAMCOS CSV."
+            ),
+            "analysis": analysis,
+            "latest_historical_price": 0.0,
+            "latest_historical_date": meta["end_date"],
+            "predicted_price": 0.0,
+            "forecast_date": meta["end_date"],
+            "expected_trend": "Unavailable",
+            "selected_model": "None (Insufficient Data)",
+            "metrics": {"mae": None, "rmse": None, "r2": None},
+            "historical_dates": [],
+            "historical_prices": [],
+            "forecast_7d": None,
+            "forecast_15d": None,
+            "forecast_30d": None,
+            "forecast_dates": [],
+            "forecast_prices": [],
+            "data_scope": meta["filter_scope"],
+            "dataset_source": meta["csv_file"],
+        }
+
+    daily_df = (
+        df_365.groupby("date", as_index=False)
+        .agg({"modal_price": "mean", "min_price": "min", "max_price": "max"})
+        .sort_values("date")
+        .reset_index(drop=True)
+    )
+
+    latest_date = daily_df["date"].iloc[-1]
+    latest_price = round(float(daily_df["modal_price"].iloc[-1]), 2)
+    hist_dates = [d.strftime("%Y-%m-%d") for d in daily_df["date"]]
+    hist_prices = [round(float(p), 2) for p in daily_df["modal_price"]]
+
+    if len(daily_df) < 12:
+        return {
+            "prediction_available": False,
+            "insufficient_data_warning": (
+                f"Found {len(daily_df)} distinct date(s) ({len(df_365)} records) in {meta['csv_file']} "
+                f"for {meta['start_date']} to {meta['end_date']}. At least 12 chronological dates are required "
+                "to train lag-based ML models reliably without inventing artificial prices."
+            ),
+            "analysis": analysis,
+            "latest_historical_price": latest_price,
+            "latest_historical_date": latest_date.strftime("%Y-%m-%d"),
+            "predicted_price": latest_price,
+            "forecast_date": latest_date.strftime("%Y-%m-%d"),
+            "expected_trend": "Insufficient History",
+            "selected_model": "Insufficient Historical Dates (<12)",
+            "metrics": {"mae": None, "rmse": None, "r2": None},
+            "historical_dates": hist_dates,
+            "historical_prices": hist_prices,
+            "forecast_7d": None,
+            "forecast_15d": None,
+            "forecast_30d": None,
+            "forecast_dates": [],
+            "forecast_prices": [],
+            "data_scope": meta["filter_scope"],
+            "dataset_source": f"{meta['csv_file']} ({meta['sync_note']})",
+        }
+
+    feat_df = _build_one_year_ml_features(daily_df)
+    feature_cols = [
+        "day_index", "day_of_week", "month", "week_of_year",
+        "lag_1", "lag_2", "lag_3", "rolling_mean_4", "rolling_std_4",
+    ]
+
+    cache_path = Config.MODELS_DIR / "price_hist_cache.pkl"
+    cache_key = (meta["csv_hash"], meta["filter_scope"], len(daily_df))
+    cached = joblib.load(cache_path) if cache_path.exists() else {}
+
+    if cached.get("cache_key") == cache_key and "model" in cached:
+        best_model = cached["model"]
+        best_name = cached["best_name"]
+        best_metrics = cached["best_metrics"]
+        all_metrics = cached["all_metrics"]
+        model_reused = True
+    else:
+        X = feat_df[feature_cols]
+        y = feat_df["modal_price"].astype(float)
+        split = max(5, int(len(feat_df) * 0.8))
+        X_train, X_test = X.iloc[:split], X.iloc[split:]
+        y_train, y_test = y.iloc[:split], y.iloc[split:]
+
+        candidates = {
+            "Random Forest Regressor": RandomForestRegressor(n_estimators=150, max_depth=10, random_state=42, n_jobs=-1),
+            "Gradient Boosting Regressor": GradientBoostingRegressor(n_estimators=120, max_depth=4, learning_rate=0.08, random_state=42),
+            "Linear Regression": LinearRegression(),
+        }
+        all_metrics: Dict[str, Dict[str, float]] = {}
+        trained: Dict[str, Any] = {}
+
+        for name, est in candidates.items():
+            est.fit(X_train, y_train)
+            eval_X = X_test if len(X_test) >= 2 else X_train
+            eval_y = y_test if len(y_test) >= 2 else y_train
+            preds = est.predict(eval_X)
+            all_metrics[name] = {
+                "mae": round(float(mean_absolute_error(eval_y, preds)), 2),
+                "rmse": round(float(np.sqrt(mean_squared_error(eval_y, preds))), 2),
+                "r2": round(float(r2_score(eval_y, preds)), 4) if len(eval_y) >= 2 else 0.0,
+            }
+            trained[name] = est
+
+        best_name = min(all_metrics.keys(), key=lambda k: all_metrics[k]["rmse"])
+        best_metrics = all_metrics[best_name]
+        best_model = trained[best_name]
+        best_model.fit(X, y)
+
+        Config.MODELS_DIR.mkdir(parents=True, exist_ok=True)
+        joblib.dump(
+            {
+                "cache_key": cache_key,
+                "model": best_model,
+                "best_name": best_name,
+                "best_metrics": best_metrics,
+                "all_metrics": all_metrics,
+            },
+            cache_path,
+        )
+        model_reused = False
+
+    # Recursive daily forecast up to 30 days ahead
+    history_buf = list(daily_df["modal_price"].astype(float).tail(6))
+    base_idx = float(len(daily_df))
+    daily_fc_dates: List[str] = []
+    daily_fc_prices: List[float] = []
+
+    for step in range(1, 31):
+        f_dt = latest_date + timedelta(days=step)
+        row = pd.DataFrame([{
+            "day_index": base_idx + step - 1,
+            "day_of_week": float(f_dt.dayofweek),
+            "month": float(f_dt.month),
+            "week_of_year": float(f_dt.isocalendar().week),
+            "lag_1": history_buf[-1],
+            "lag_2": history_buf[-2],
+            "lag_3": history_buf[-3],
+            "rolling_mean_4": float(np.mean(history_buf[-4:])),
+            "rolling_std_4": float(np.std(history_buf[-4:], ddof=0)),
+        }])
+        pred_val = round(max(50.0, float(best_model.predict(row)[0])), 2)
+        history_buf.append(pred_val)
+        daily_fc_dates.append(f_dt.strftime("%Y-%m-%d"))
+        daily_fc_prices.append(pred_val)
+
+    rmse_band = float(best_metrics.get("rmse") or (analysis["price_std"] or latest_price * 0.03))
+
+    def _horizon_summary(day_idx: int) -> Dict[str, Any]:
+        modal = daily_fc_prices[day_idx - 1]
+        return {
+            "days": day_idx,
+            "date": daily_fc_dates[day_idx - 1],
+            "expected_modal": modal,
+            "expected_min": round(max(50.0, modal - rmse_band), 2),
+            "expected_max": round(modal + rmse_band, 2),
+        }
+
+    h7 = _horizon_summary(7)
+    h15 = _horizon_summary(15)
+    h30 = _horizon_summary(30)
+
+    pct_change = ((h30["expected_modal"] - latest_price) / latest_price) * 100.0 if latest_price > 0 else 0.0
+    if pct_change > 2.0:
+        trend = f"Increasing (+{pct_change:.1f}%)"
+    elif pct_change < -2.0:
+        trend = f"Decreasing ({pct_change:.1f}%)"
+    else:
+        trend = f"Stable ({pct_change:+.1f}%)"
+
+    return {
+        "prediction_available": True,
+        "model_reused": model_reused,
+        "analysis": analysis,
+        "latest_historical_price": latest_price,
+        "latest_historical_date": latest_date.strftime("%Y-%m-%d"),
+        "predicted_price": h30["expected_modal"],
+        "forecast_date": h30["date"],
+        "expected_trend": trend,
+        "selected_model": best_name,
+        "metrics": best_metrics,
+        "all_model_metrics": all_metrics,
+        "forecast_7d": h7,
+        "forecast_15d": h15,
+        "forecast_30d": h30,
+        "historical_dates": hist_dates,
+        "historical_prices": hist_prices,
+        "forecast_dates": daily_fc_dates,
+        "forecast_prices": daily_fc_prices,
+        "data_scope": meta["filter_scope"],
+        "dataset_source": f"{meta['csv_file']} ({meta['sync_note']})",
     }
